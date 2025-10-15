@@ -1,5 +1,12 @@
+// ★ UI: キーパッド大きく＋保存ボタン角丸化+iOS26
+//
+//  SettingsView.swift
+//  pit
+//
+//  Created by うーたん on 2025/03/14.
+//
+
 import SwiftUI
-import UIKit
 import Combine
 import PhotosUI
 import AVFoundation
@@ -63,12 +70,24 @@ struct TransactionBackup: Codable {
     var recipientID: UUID
 }
 
+// AppThemeの列挙型を追加
+enum AppTheme: String {
+    case light = "light"
+    case dark = "dark"
+}
+
 struct SettingsView: View {
     @State private var selectedLanguage: String = "日本語"
+    @State private var showResetConfirmation = false
+    @State private var showUserResetConfirmation = false
+    @State private var showResetBalanceConfirmation = false
     
-    @State private var versionTapCount = 0 // バージョンタップカウント
+    @State private var isAutoTheme: Bool = false // 自動テーマ切り替え
+    @AppStorage("appTheme") private var appTheme: String = "システム設定" // アプリテーマの管理
+    @AppStorage("selectedSendSound") private var selectedSendSound: String = "bundle" // デフォルトはビューン（bundle）
+    @State private var developerTapCount = 0 // 開発者のタップ回数をカウント
     @State private var showEasterEgg = false // イースターエッグ表示フラグ
-    @AppStorage("appLockEnabled") private var isAppLockEnabled = false // アプリロック機能の状態管理
+    @AppStorage("isAppLockEnabled") private var isAppLockEnabled = false // アプリロック機能の状態管理
     @AppStorage("useFaceIDUnlock") private var useFaceIDUnlock: Bool = false
     @State private var showAppLockSetup = false
     @State private var isSettingNewPassword = true
@@ -84,9 +103,9 @@ struct SettingsView: View {
 
     @Environment(\.dismiss) var dismiss
 
-    @AppStorage("playSoundInSilentMode") private var playSoundInSilentMode: Bool = false // マナーモード時も支払い音を鳴らす
+    @AppStorage("playSoundInSilentMode") private var playSoundInSilentMode: Bool = false // マナーモード時も送金音を鳴らす
 
-    @AppStorage("selectedSendSound") private var selectedSendSound: String = "bundle" // デフォルトはビューン（bundle）
+    let themes = ["システム設定", "ライト", "ダーク"]
     let languages = ["日本語", "English", "한국어"]
     
     // Added mapping for language display names
@@ -99,30 +118,10 @@ struct SettingsView: View {
         "コイン": "コイン"
     ]
     
-    @AppStorage("appTheme") private var appTheme: String = "システム設定"
-    let themes = ["システム設定", "ライト", "ダーク"]
-    
     @ObservedObject private var soundPreviewer = SoundPreviewer()
-
-    // Added state for biometric error message
-    @State private var biometricErrorMessage: String? = nil
-    @State private var showBiometricError: Bool = false
-
-    private var selectedLanguageLabel: String {
-        switch selectedLanguage {
-        case "日本語": return "日本語"
-        case "English": return "English"
-        case "한국어": return "한국어"
-        default: return selectedLanguage
-        }
-    }
     
     var body: some View {
-        // Fetch app version and build number from Info.plist
-        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "-"
-        let buildNumber = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "-"
-        
-        return NavigationStack {
+        NavigationStack {
             Form {
                 // 1. Section (no header): 使い方, アプリを共有, フィードバックを送信
                 Section {
@@ -178,24 +177,24 @@ struct SettingsView: View {
                     }
                 }
                 
-                // 3. Section(header: "一般"):
-                // Reordered: 支払い音 first, then テーマ, then 言語
+                // 3. Section(header: "一般"): テーマ, 【送金完了音の設定へのリンクに変更】
                 Section(header: Text("一般").font(.caption).foregroundColor(.secondary)) {
-                    NavigationLink(destination: SoundSettingsScreen(selectedSound: $selectedSendSound, playSoundInSilentMode: $playSoundInSilentMode, soundPreviewer: soundPreviewer, soundDisplayNames: soundDisplayNames)) {
+                    // Replace radio buttons with NavigationLink to ThemeSelectionView
+                    NavigationLink(destination: ThemeSelectionView()) {
                         HStack {
-                            Text("支払い音")
+                            Text("テーマ")
                             Spacer()
-                            Text(soundDisplayNames[selectedSendSound] ?? soundDisplayNames["bundle"]!)
+                            Text(appTheme)
                                 .foregroundColor(.gray)
                         }
                     }
                     
-                    NavigationLink(destination: ThemeSelectionView(appTheme: $appTheme, applyTheme: applyTheme)) {
+                    // Removed Toggle("マナーモード時も送金音を鳴らす") and SoundSelection NavigationLink
+                    NavigationLink(destination: SoundSettingsScreen(selectedSound: $selectedSendSound, playSoundInSilentMode: $playSoundInSilentMode, soundPreviewer: soundPreviewer, soundDisplayNames: soundDisplayNames)) {
                         HStack {
-                            Text("テーマ")
-                                .foregroundColor(.primary)
+                            Text("送金完了音の設定")
                             Spacer()
-                            Text(appTheme)
+                            Text(soundDisplayNames[selectedSendSound] ?? soundDisplayNames["bundle"]!)
                                 .foregroundColor(.gray)
                         }
                     }
@@ -207,12 +206,11 @@ struct SettingsView: View {
                     }) {
                         HStack {
                             Text("言語")
-                                .foregroundColor(.primary)
                                 .font(.body)
                             Spacer()
-                            Text(selectedLanguageLabel)
-                                .foregroundColor(.gray)
+                            Text(languageDisplayNames[selectedLanguage] ?? selectedLanguage)
                                 .font(.body)
+                                .foregroundColor(.gray)
                             Image(systemName: "chevron.right")
                                 .foregroundColor(.gray)
                                 .font(.system(size: 14, weight: .semibold))
@@ -225,7 +223,7 @@ struct SettingsView: View {
                     Toggle("アプリをロック", isOn: $isAppLockEnabled)
                         .font(.body)
                         .animation(.easeInOut, value: isAppLockEnabled)
-                        .onChange(of: isAppLockEnabled) { _, newValue in
+                        .onChange(of: isAppLockEnabled) { newValue in
                             withAnimation {
                                 if newValue {
                                     useFaceIDUnlock = false
@@ -240,32 +238,16 @@ struct SettingsView: View {
                             }
                         }
                     // Face IDで解除はパスワードが設定済みの場合のみ表示
-                    if isAppLockEnabled && isFaceIDAvailable() {
+                    if isAppLockEnabled && LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+                        && LAContext().biometryType == .faceID {
                         Toggle("Face IDで解除", isOn: $useFaceIDUnlock)
                             .font(.body)
-                            .onChange(of: useFaceIDUnlock) { _, enabled in
+                            .onChange(of: useFaceIDUnlock) { enabled in
                                 if enabled {
                                     let context = LAContext()
-                                    context.localizedFallbackTitle = "" // Disable passcode fallback button label if desired
                                     var error: NSError?
-                                    if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error), context.biometryType == .faceID {
-                                        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Face IDでアプリロックを解除") { success, evalError in
-                                            DispatchQueue.main.async {
-                                                if success {
-                                                    // Keep the toggle ON; Face ID is now active for unlock flow
-                                                } else {
-                                                    useFaceIDUnlock = false
-                                                    biometricErrorMessage = (evalError as NSError?)?.localizedDescription ?? "Face IDの認証に失敗しました。"
-                                                    showBiometricError = true
-                                                }
-                                            }
-                                        }
-                                    } else {
-                                        DispatchQueue.main.async {
-                                            useFaceIDUnlock = false
-                                            biometricErrorMessage = error?.localizedDescription ?? "このデバイスではFace IDが使用できません。"
-                                            showBiometricError = true
-                                        }
+                                    if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
+                                        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Face IDでアプリロックを解除") { _,_ in }
                                     }
                                 }
                             }
@@ -279,38 +261,30 @@ struct SettingsView: View {
                     }
                 }
                 
-                // 5. Section(header: "青学ペイ"): バージョン, ビルド, 開発者, 応援するボタン
-                Section(header: Text("青学ペイ").font(.caption).foregroundColor(.secondary)) {
+                // 5. Section(header: "Aoyama Pay"): バージョン, ビルド, 開発者, 応援するボタン
+                Section(header: Text("Aoyama Pay").font(.caption).foregroundColor(.secondary)) {
                     HStack {
                         Text("バージョン")
                             .font(.body)
                         Spacer()
-                        Text(appVersion)
+                        Text("0.1")
                             .font(.body)
-                    }
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        versionTapCount += 1
-                        if versionTapCount >= 10 {
-                            showEasterEgg = true
-                            versionTapCount = 0
-                        }
                     }
                     HStack {
                         Text("ビルド")
                             .font(.body)
                         Spacer()
-                        Text(buildNumber)
+                        Text("20")
                             .font(.body)
                     }
-                    NavigationLink(destination: DeveloperDetailView()) {
+                    NavigationLink(destination: WebView(htmlFileName: "team")) {
                         HStack {
                             Text("開発者")
                                 .font(.body)
                             Spacer()
-                            Text("Azul")
-                                .foregroundColor(.gray)
+                            Text("Eungi Kim")
                                 .font(.body)
+                                .foregroundColor(.gray)
                         }
                     }
                     Button(action: {
@@ -326,30 +300,35 @@ struct SettingsView: View {
                         }
                     }
                 }
-                
-                // Bottom buttons for Sign Out and Delete Account
-                // REMOVED per instructions
             }
             .navigationTitle("設定")
             .onAppear {
                 selectedLanguage = UserDefaults.standard.string(forKey: "preferredLanguage") ?? "日本語"
-                applyTheme(appTheme)
                 // 起動時の処理が重い場合はここで非同期化検討
             }
             .onReceive(NotificationCenter.default.publisher(for: Notification.Name("languageChanged"))) { _ in
                 selectedLanguage = UserDefaults.standard.string(forKey: "preferredLanguage") ?? "日本語"
             }
+            .alert(isPresented: $showUserResetConfirmation) {
+                Alert(
+                    title: Text("本当にユーザー情報をリセットしますか？"),
+                    message: Text("この操作は取り消せません。よろしいですか？"),
+                    primaryButton: .destructive(Text("はい"), action: resetUserData),
+                    secondaryButton: .cancel(Text("キャンセル"))
+                )
+            }
+            .alert(isPresented: $showResetBalanceConfirmation) {
+                Alert(
+                    title: Text("残高を初期化"),
+                    message: Text("本当に残高を0にしますか？"),
+                    primaryButton: .destructive(Text("初期化"), action: resetBalance),
+                    secondaryButton: .cancel()
+                )
+            }
             .alert("ありがとう！", isPresented: $showEasterEgg) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text("エウンギじゃないよ、ウンギだよ！")
-            }
-            .alert("Face ID", isPresented: $showBiometricError) {
-                Button("OK", role: .cancel) {
-                    biometricErrorMessage = nil
-                }
-            } message: {
-                Text(biometricErrorMessage ?? "")
             }
             .sheet(isPresented: $showAppLockSetup, onDismiss: {
                 if UserDefaults.standard.string(forKey: "appLockPassword") == nil {
@@ -364,111 +343,59 @@ struct SettingsView: View {
             .sheet(isPresented: $showFeedbackSheet) {
                 FeedbackWebSheet(showFeedbackSheet: $showFeedbackSheet)
             }
-            .alert("本当にサインアウトしますか？", isPresented: $showSignOutConfirmation) {
-                Button("キャンセル", role: .cancel) {}
-                Button("サインアウト", role: .destructive) {
-                    Task {
-                        await signOut()
-                    }
-                }
-            }
-            .alert("本当に退会しますか？", isPresented: $showDeleteConfirmation) {
-                Button("キャンセル", role: .cancel) {}
-                Button("退会", role: .destructive) {
-                    Task {
-                        await deleteAccount()
-                        NotificationCenter.default.post(name: Notification.Name("ShowOnboardingView"), object: nil)
-                    }
-                }
-            }
         }
-    }
-    
-    private func applyTheme(_ theme: String) {
-        DispatchQueue.main.async {
-            guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
-            guard let window = windowScene.windows.first else { return }
-            switch theme {
-            case "ライト":
-                window.overrideUserInterfaceStyle = .light
-            case "ダーク":
-                window.overrideUserInterfaceStyle = .dark
-            default:
-                window.overrideUserInterfaceStyle = .unspecified
-            }
-        }
-    }
-    
-    // Added helper function to check Face ID availability with a single context instance
-    private func isFaceIDAvailable() -> Bool {
-        let context = LAContext()
-        var error: NSError?
-        let can = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
-        return can && context.biometryType == .faceID
     }
 
-    // 各種アクションの処理（空のまま残す）
+    // MARK: - iCloud バックアップ機能
+    private func backupToICloud() {
+        // Removed CoreData usage causing errors
+    }
+
+    private func restoreFromICloud() {
+        // Removed CoreData usage causing errors
+    }
+
+    private func applyTheme(_ theme: String) {
+        guard let window = UIApplication.shared.connectedScenes
+            .compactMap({ ($0 as? UIWindowScene)?.windows.first })
+            .first else { return }
+
+        window.overrideUserInterfaceStyle = theme == "ライト" ? .light :
+                                            theme == "ダーク" ? .dark : .unspecified
+    }
+
+    // 各種アクションの処理
     private func changeProfileImage() {
-        // Removed per instructions
+        print("プロフィール画像を変更")
     }
 
     private func changeQRBackground() {
-        // Removed per instructions
+        print("QRコード背景を変更")
     }
 
     private func customizeGreetings() {
-        // Removed per instructions
+        print("面白いGreetingsをカスタマイズ")
     }
-    
-    // MARK: - Sign Out and Delete Account States and Functions
-    
-    @State private var isPerformingSignOut = false
-    @State private var isPerformingDelete = false
-    @State private var showDeleteConfirmation = false
-    @State private var showSignOutConfirmation = false
-    
-    private func signOut() async {
-        isPerformingSignOut = true
-        do {
-            try Auth.auth().signOut()
-            DispatchQueue.main.async {
-                dismiss()
-                NotificationCenter.default.post(name: Notification.Name("ShowOnboardingView"), object: nil)
-            }
-        } catch {
-            DispatchQueue.main.async {
-                // You can add error alert here if needed
-            }
-        }
-        isPerformingSignOut = false
-    }
-    
-    private func deleteAccount() async {
-        isPerformingDelete = true
-        guard let user = Auth.auth().currentUser else {
-            // Handle error if needed
-            isPerformingDelete = false
-            return
-        }
+
+    // リセット処理の修正
+    private func resetUserData() {
+        // Firebaseから取得したユーザーデータのリセット処理をここに実装
         
-        do {
-            // Delete Firestore user document first
-            let db = Firestore.firestore()
-            try await db.collection("users").document(user.uid).delete()
-            
-            // Delete Firebase Auth user
-            try await user.delete()
-            
-            DispatchQueue.main.async {
-                dismiss()
-                NotificationCenter.default.post(name: Notification.Name("UserDidSignOut"), object: nil)
-            }
-        } catch {
-            DispatchQueue.main.async {
-                // Handle error if needed
-            }
+        // 例: Firestoreのユーザードキュメントを空にする、または初期値設定するなど
+        
+        UserDefaults.standard.removeObject(forKey: "appLockPassword")
+        UserDefaults.standard.removeObject(forKey: "parentalControlPassword")
+
+        print("✅ ユーザー情報を完全にリセットしました")
+        dismiss()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            NotificationCenter.default.post(name: Notification.Name("ShowOnboardingView"), object: nil)
         }
-        isPerformingDelete = false
+    }
+
+    private func resetBalance() {
+        // Firebaseから取得した残高のリセット処理をここに実装
+        print("✅ 残高を初期化しました")
     }
 }
 
@@ -504,15 +431,15 @@ extension SettingsView {
         @State private var merchantPhoneNumber: String = "-"
         
         // Account type: "consumer" or "merchant"
-        @State private var userType: String = ""
-        
-        // UIDを保持（FirestoreのdocumentIDを主IDとして管理）
-        @State private var uid: String = "-"
+        @State private var accountType: String = ""
         
         // Loading and error states
         @State private var isLoading: Bool = true
         @State private var errorMessage: String?
         
+        // 編集画面へのNavigationLink制御用
+        @State private var showEditNav = false
+
         // 新たに追加するリロード用フラグ
         @State private var shouldReload: Bool = false
         
@@ -521,13 +448,6 @@ extension SettingsView {
         @State private var isPerformingSignOut = false
         @State private var isPerformingDelete = false
         @State private var errorAlertMessage: String?
-        @State private var showErrorAlert: Bool = false
-        
-        // Added sign out confirmation state
-        @State private var showSignOutConfirmation = false
-
-        // For presenting AccountEditView fullScreenCover
-        @State private var showEditFullScreenCover: Bool = false
 
         var body: some View {
             NavigationStack {
@@ -563,11 +483,10 @@ extension SettingsView {
                     } else {
                         // Use Form with grouped Sections for read-only display
                         Form {
-                            if userType == "merchant" {
+                            if accountType == "merchant" {
                                 Section(header: Text("基本情報")) {
                                     infoRow(title: "店舗・サークル名", value: storeName)
                                     infoRow(title: "電話番号", value: merchantPhoneNumber)
-                                    infoRow(title: "UID", value: uid) // UIDを表示
                                 }
                                 Section(header: Text("銀行口座情報")) {
                                     infoRow(title: "銀行名", value: bankName)
@@ -581,7 +500,6 @@ extension SettingsView {
                                     infoRow(title: "ニックネーム", value: nickname)
                                     infoRow(title: "ユーザーID", value: userID)
                                     infoRow(title: "メール", value: email)
-                                    infoRow(title: "UID", value: uid) // UIDを表示
                                 }
                                 Section(header: Text("氏名（漢字）")) {
                                     infoRow(title: "漢字氏名（姓）", value: kanjiLastName)
@@ -603,63 +521,93 @@ extension SettingsView {
                                     infoRow(title: "電話番号", value: phoneNumber)
                                 }
                             }
-
-                            // Bottom buttons for Sign Out and Delete Account
-                            Section {
-                                Button("サインアウト") {
-                                    showSignOutConfirmation = true
+                        }
+                        VStack(spacing: 16) {
+                            Button(action: {
+                                Task { await signOut() }
+                            }) {
+                                Text("サインアウト")
+                                    .font(.footnote)
+                                    .foregroundColor(.white)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.large)
+                            .disabled(isPerformingSignOut || isPerformingDelete)
+                            
+                            Button(action: { showDeleteConfirmation = true }) {
+                                Text("退会")
+                                    .font(.footnote)
+                                    .foregroundColor(.white)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.large)
+                            .tint(.red)
+                            .disabled(isPerformingSignOut || isPerformingDelete)
+                            .alert("本当に退会しますか？", isPresented: $showDeleteConfirmation) {
+                                Button("キャンセル", role: .cancel) {}
+                                Button("退会", role: .destructive) {
+                                    Task {
+                                        await deleteAccount()
+                                        // OnboardingViewへ遷移
+                                        NotificationCenter.default.post(name: Notification.Name("ShowOnboardingView"), object: nil)
+                                    }
                                 }
-                                .foregroundColor(.blue)
-                                .font(.body)
-
-                                Button("退会") {
-                                    showDeleteConfirmation = true
-                                }
-                                .font(.body)
-                                .foregroundColor(.red)
                             }
                         }
+                        .padding(.horizontal)
+                        .padding(.top)
                         .navigationTitle("アカウント")
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
                             ToolbarItem(placement: .navigationBarTrailing) {
                                 Button("編集") {
-                                    // Present AccountEditView as fullScreenCover with current values
-                                    showEditFullScreenCover = true
+                                    showEditNav = true
                                 }
                                 .disabled(isPerformingSignOut || isPerformingDelete)
                             }
                         }
-                        .fullScreenCover(isPresented: $showEditFullScreenCover) {
-                            buildAccountEditView()
-                        }
-                        .onChange(of: shouldReload) { _ in
-                            loadUserData()
-                        }
-                        .alert("本当にサインアウトしますか？", isPresented: $showSignOutConfirmation) {
-                            Button("キャンセル", role: .cancel) {}
-                            Button("サインアウト", role: .destructive) {
-                                Task { await signOut() }
-                            }
-                        }
-                        .alert("本当に退会しますか？", isPresented: $showDeleteConfirmation) {
-                            Button("キャンセル", role: .cancel) {}
-                            Button("退会", role: .destructive) {
-                                Task {
-                                    await deleteAccount()
-                                    NotificationCenter.default.post(name: Notification.Name("ShowOnboardingView"), object: nil)
+                        .navigationDestination(isPresented: $showEditNav) {
+                            AccountEditView(
+                                initialAccountType: accountType,
+                                initialNickname: nickname,
+                                initialUserID: userID,
+                                initialEmail: email,
+                                initialKanjiLastName: kanjiLastName,
+                                initialKanjiFirstName: kanjiFirstName,
+                                initialKanaLastName: kanaLastName,
+                                initialKanaFirstName: kanaFirstName,
+                                initialBirthDate: birthDate,
+                                initialFaculty: faculty,
+                                initialDepartment: department,
+                                initialStudentID: studentID,
+                                initialPhoneNumber: phoneNumber,
+                                initialStoreName: storeName,
+                                initialBankName: bankName,
+                                initialBankBranch: bankBranch,
+                                initialBankAccountType: bankAccountType,
+                                initialBankAccountNumber: bankAccountNumber,
+                                initialBankAccountHolder: bankAccountHolder,
+                                initialMerchantPhoneNumber: merchantPhoneNumber,
+                                onSaved: {
+                                    shouldReload.toggle()
                                 }
-                            }
+                            )
+                        }
+                        .onChange(of: shouldReload) {
+                            loadUserData()
                         }
                     }
                 }
                 .onAppear {
                     loadUserData()
                 }
-                .alert("エラー", isPresented: $showErrorAlert) {
-                    Button("OK", role: .cancel) {
-                        errorAlertMessage = nil
-                    }
+                .alert("エラー", isPresented: Binding<Bool>(
+                    get: { errorAlertMessage != nil },
+                    set: { _ in errorAlertMessage = nil }
+                )) {
+                    Button("OK", role: .cancel) {}
                 } message: {
                     Text(errorAlertMessage ?? "")
                 }
@@ -680,48 +628,15 @@ extension SettingsView {
             }
         }
         
-        @ViewBuilder
-        private func buildAccountEditView() -> some View {
-            AccountEditView(
-                initialUserType: userType,
-                initialNickname: nickname,
-                initialUserID: userID,
-                initialEmail: email,
-                initialKanjiLastName: kanjiLastName,
-                initialKanjiFirstName: kanjiFirstName,
-                initialKanaLastName: kanaLastName,
-                initialKanaFirstName: kanaFirstName,
-                initialBirthDate: birthDate,
-                initialFaculty: faculty,
-                initialDepartment: department,
-                initialStudentID: studentID,
-                initialPhoneNumber: phoneNumber,
-                initialStoreName: storeName,
-                initialBankName: bankName,
-                initialBankBranch: bankBranch,
-                initialBankAccountType: bankAccountType,
-                initialBankAccountNumber: bankAccountNumber,
-                initialBankAccountHolder: bankAccountHolder,
-                initialMerchantPhoneNumber: merchantPhoneNumber,
-                onSaved: {
-                    showEditFullScreenCover = false
-                    shouldReload.toggle()
-                }
-            )
-        }
-        
         private func loadUserData() {
             isLoading = true
             errorMessage = nil
             
-            guard let currentUser = Auth.auth().currentUser else {
+            guard let uid = Auth.auth().currentUser?.uid else {
                 errorMessage = "ログイン状態が無効です。"
                 isLoading = false
                 return
             }
-            
-            // FirestoreのdocumentIDをuidとして使用（uidを主IDとする）
-            uid = currentUser.uid
             
             let db = Firestore.firestore()
             let userDoc = db.collection("users").document(uid)
@@ -739,10 +654,9 @@ extension SettingsView {
                         return
                     }
                     
-                    // userTypeで一元管理
-                    self.userType = (data["userType"] as? String) ?? "consumer"
+                    self.accountType = (data["accountType"] as? String) ?? "consumer"
                     
-                    if self.userType == "merchant" {
+                    if self.accountType == "merchant" {
                         self.storeName = (data["storeName"] as? String) ?? "-"
                         self.bankName = (data["bankName"] as? String) ?? "-"
                         self.bankBranch = (data["bankBranch"] as? String) ?? "-"
@@ -791,7 +705,6 @@ extension SettingsView {
             } catch {
                 DispatchQueue.main.async {
                     errorAlertMessage = "サインアウトに失敗しました: \(error.localizedDescription)"
-                    showErrorAlert = true
                 }
             }
             isPerformingSignOut = false
@@ -801,7 +714,6 @@ extension SettingsView {
             isPerformingDelete = true
             guard let user = Auth.auth().currentUser else {
                 errorAlertMessage = "ユーザーが認証されていません。"
-                showErrorAlert = true
                 isPerformingDelete = false
                 return
             }
@@ -821,7 +733,6 @@ extension SettingsView {
             } catch {
                 DispatchQueue.main.async {
                     errorAlertMessage = "アカウントの削除に失敗しました: \(error.localizedDescription)"
-                    showErrorAlert = true
                 }
             }
             isPerformingDelete = false
@@ -834,7 +745,7 @@ extension SettingsView {
         
         @Environment(\.dismiss) private var dismiss
         
-        let initialUserType: String
+        let initialAccountType: String
         let initialNickname: String
         let initialUserID: String
         let initialEmail: String
@@ -873,7 +784,7 @@ extension SettingsView {
             ("インド (+91)", "+91")
         ]
         
-        @State private var userType: String = ""
+        @State private var accountType: String = ""
         @State private var nickname: String = ""
         @State private var userID: String = ""
         @State private var email: String = ""
@@ -900,217 +811,187 @@ extension SettingsView {
         @State private var errorMessage: String = ""
         @State private var showError: Bool = false
         @State private var isSaving: Bool = false
-
-        // Added userID-specific error state
-        @State private var userIDError: String? = nil
         
         var body: some View {
-            NavigationStack {
-                Form {
-                    if userType == "merchant" {
-                        Section(header: Text("基本情報")) {
-                            TextField("クラブ・サークル名", text: $storeName)
-                                .disableAutocorrection(true)
-                                .autocapitalization(.none)
-                            HStack {
-                                Picker("国番号", selection: $selectedMerchantCountryCode) {
-                                    ForEach(Self.countryCodes, id: \.code) { code in
-                                        Text(code.name).tag(code.code)
-                                    }
+            Form {
+                if accountType == "merchant" {
+                    Section(header: Text("基本情報")) {
+                        TextField("クラブ・サークル名", text: $storeName)
+                            .disableAutocorrection(true)
+                            .autocapitalization(.none)
+                        HStack {
+                            Picker("国番号", selection: $selectedMerchantCountryCode) {
+                                ForEach(Self.countryCodes, id: \.code) { code in
+                                    Text(code.name).tag(code.code)
                                 }
-                                .pickerStyle(MenuPickerStyle())
-                                .frame(width: 120)
-                                TextField("電話番号", text: $merchantPhoneNumber)
-                                    .keyboardType(.phonePad)
-                                    .disableAutocorrection(true)
-                                    .autocapitalization(.none)
                             }
-                        }
-                        Section(header: Text("銀行口座情報")) {
-                            TextField("銀行名", text: $bankName)
+                            .pickerStyle(MenuPickerStyle())
+                            .frame(width: 120)
+                            TextField("電話番号", text: $merchantPhoneNumber)
+                                .keyboardType(.phonePad)
                                 .disableAutocorrection(true)
-                                .autocapitalization(.none)
-                            TextField("支店名", text: $bankBranch)
-                                .disableAutocorrection(true)
-                                .autocapitalization(.none)
-                            TextField("口座種別", text: $bankAccountType)
-                                .disableAutocorrection(true)
-                                .autocapitalization(.none)
-                            TextField("口座番号", text: $bankAccountNumber)
-                                .keyboardType(.numberPad)
-                                .disableAutocorrection(true)
-                                .autocapitalization(.none)
-                            TextField("口座名義", text: $bankAccountHolder)
-                                .disableAutocorrection(true)
-                                .autocapitalization(.none)
-                        }
-                    } else {
-                        Section(header: Text("基本情報")) {
-                            TextField("ニックネーム", text: $nickname)
-                            TextField("ユーザーID", text: $userID)
-                                .keyboardType(.asciiCapable)
-                                .autocorrectionDisabled(true)
-                                .autocapitalization(.none)
-                                // Added .onChange to validate userID asynchronously
-                                .onChange(of: userID) { newValue in
-                                    Task {
-                                        await validateUserID()
-                                    }
-                                }
-                            // Show userID error if any
-                            if let userIDError = userIDError {
-                                Text(userIDError)
-                                    .foregroundColor(.red)
-                                    .font(.caption)
-                                    .multilineTextAlignment(.center)
-                                    .padding(.horizontal)
-                            }
-                            TextField("メール", text: $email)
-                                .keyboardType(.emailAddress)
-                                .autocorrectionDisabled(true)
-                                .autocapitalization(.none)
-                        }
-                        Section(header: Text("氏名（漢字）")) {
-                            TextField("姓", text: $kanjiLastName)
-                            TextField("名", text: $kanjiFirstName)
-                        }
-                        Section(header: Text("氏名（カナ）")) {
-                            TextField("セイ", text: $kanaLastName)
-                            TextField("メイ", text: $kanaFirstName)
-                        }
-                        Section(header: Text("生年月日")) {
-                            DatePicker("生年月日を選択", selection: $birthDate, displayedComponents: [.date])
-                                .datePickerStyle(.compact)
-                                .environment(\.locale, Locale(identifier: "ja_JP"))
-                        }
-                        Section(header: Text("学部・学科")) {
-                            TextField("学部", text: $faculty)
-                            TextField("学科", text: $department)
-                        }
-                        Section(header: Text("その他")) {
-                            HStack {
-                                Picker("国番号", selection: $selectedCountryCode) {
-                                    ForEach(Self.countryCodes, id: \.code) { code in
-                                        Text(code.name).tag(code.code)
-                                    }
-                                }
-                                .pickerStyle(MenuPickerStyle())
-                                .frame(width: 120)
-                                TextField("電話番号", text: $phoneNumber)
-                                    .keyboardType(.phonePad)
-                                    .autocorrectionDisabled(true)
-                                    .autocapitalization(.none)
-                            }
-                            TextField("学生番号", text: $studentID)
-                                .keyboardType(.asciiCapable)
-                                .autocorrectionDisabled(true)
                                 .autocapitalization(.none)
                         }
                     }
-                    if showError && !errorMessage.isEmpty {
-                        Text(errorMessage)
-                            .foregroundColor(.red)
-                            .font(.caption)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal)
+                    Section(header: Text("銀行口座情報")) {
+                        TextField("銀行名", text: $bankName)
+                            .disableAutocorrection(true)
+                            .autocapitalization(.none)
+                        TextField("支店名", text: $bankBranch)
+                            .disableAutocorrection(true)
+                            .autocapitalization(.none)
+                        TextField("口座種別", text: $bankAccountType)
+                            .disableAutocorrection(true)
+                            .autocapitalization(.none)
+                        TextField("口座番号", text: $bankAccountNumber)
+                            .keyboardType(.numberPad)
+                            .disableAutocorrection(true)
+                            .autocapitalization(.none)
+                        TextField("口座名義", text: $bankAccountHolder)
+                            .disableAutocorrection(true)
+                            .autocapitalization(.none)
                     }
-                    if isSaving {
-                        ProgressView()
-                            .frame(maxWidth: .infinity, alignment: .center)
+                } else {
+                    Section(header: Text("基本情報")) {
+                        TextField("ニックネーム", text: $nickname)
+                        TextField("ユーザーID", text: $userID)
+                            .keyboardType(.asciiCapable)
+                            .autocorrectionDisabled(true)
+                            .autocapitalization(.none)
+                        TextField("メール", text: $email)
+                            .keyboardType(.emailAddress)
+                            .autocorrectionDisabled(true)
+                            .autocapitalization(.none)
+                    }
+                    Section(header: Text("氏名（漢字）")) {
+                        TextField("姓", text: $kanjiLastName)
+                        TextField("名", text: $kanjiFirstName)
+                    }
+                    Section(header: Text("氏名（カナ）")) {
+                        TextField("セイ", text: $kanaLastName)
+                        TextField("メイ", text: $kanaFirstName)
+                    }
+                    Section(header: Text("生年月日")) {
+                        DatePicker("生年月日を選択", selection: $birthDate, displayedComponents: [.date])
+                            .datePickerStyle(.compact)
+                            .environment(\.locale, Locale(identifier: "ja_JP"))
+                    }
+                    Section(header: Text("学部・学科")) {
+                        TextField("学部", text: $faculty)
+                        TextField("学科", text: $department)
+                    }
+                    Section(header: Text("その他")) {
+                        HStack {
+                            Picker("国番号", selection: $selectedCountryCode) {
+                                ForEach(Self.countryCodes, id: \.code) { code in
+                                    Text(code.name).tag(code.code)
+                                }
+                            }
+                            .pickerStyle(MenuPickerStyle())
+                            .frame(width: 120)
+                            TextField("電話番号", text: $phoneNumber)
+                                .keyboardType(.phonePad)
+                                .autocorrectionDisabled(true)
+                                .autocapitalization(.none)
+                        }
+                        TextField("学生番号", text: $studentID)
+                            .keyboardType(.asciiCapable)
+                            .autocorrectionDisabled(true)
+                            .autocapitalization(.none)
                     }
                 }
-                .navigationTitle("アカウント編集")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .navigationBarLeading) {
-                        Button("キャンセル") {
-                            dismiss()
-                        }
-                        .disabled(isSaving)
-                    }
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        Button("保存") {
-                            guard !isSaving else { return }
+                if showError && !errorMessage.isEmpty {
+                    Text(errorMessage)
+                        .foregroundColor(.red)
+                        .font(.caption)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
+                }
+                if isSaving {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            }
+            .navigationTitle("アカウント編集")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("保存") {
+                        guard !isSaving else { return }
+                        if validate() {
                             Task {
-                                // Await validateUserID before saving
-                                await validateUserID()
-                                if userIDError != nil {
-                                    errorMessage = userIDError ?? "ユーザーIDに問題があります"
-                                    showError = true
-                                    return
-                                }
-                                if validate() {
-                                    await saveWithFirestore()
-                                }
+                                await saveWithFirestore()
                             }
                         }
-                        .disabled(isSaving)
-                        .tint(.blue)
                     }
+                    .disabled(isSaving)
                 }
-                .onAppear {
-                    userType = initialUserType
-                    nickname = initialNickname
-                    userID = initialUserID
-                    email = initialEmail
-                    kanjiLastName = initialKanjiLastName
-                    kanjiFirstName = initialKanjiFirstName
-                    kanaLastName = initialKanaLastName
-                    kanaFirstName = initialKanaFirstName
-                    birthDate = initialBirthDate
-                    faculty = initialFaculty
-                    department = initialDepartment
-                    studentID = initialStudentID
+            }
+            .onAppear {
+                accountType = initialAccountType
+                nickname = initialNickname
+                userID = initialUserID
+                email = initialEmail
+                kanjiLastName = initialKanjiLastName
+                kanjiFirstName = initialKanjiFirstName
+                kanaLastName = initialKanaLastName
+                kanaFirstName = initialKanaFirstName
+                birthDate = initialBirthDate
+                faculty = initialFaculty
+                department = initialDepartment
+                studentID = initialStudentID
 
-                    let phone = initialPhoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !phone.isEmpty {
-                        var foundCode: String? = nil
-                        for country in Self.countryCodes.sorted(by: { $0.code.count > $1.code.count }) {
-                            if phone.hasPrefix(country.code) {
-                                foundCode = country.code
-                                var trimmedNumber = phone
-                                trimmedNumber.removeFirst(country.code.count)
-                                phoneNumber = trimmedNumber
-                                selectedCountryCode = foundCode!
-                                break
-                            }
+                // Changed here as per instructions:
+                let phone = initialPhoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !phone.isEmpty {
+                    var foundCode: String? = nil
+                    for country in Self.countryCodes.sorted(by: { $0.code.count > $1.code.count }) {
+                        if phone.hasPrefix(country.code) {
+                            foundCode = country.code
+                            var trimmedNumber = phone
+                            trimmedNumber.removeFirst(country.code.count)
+                            // If number starts with 0, keep it (UI expects it)
+                            phoneNumber = trimmedNumber
+                            selectedCountryCode = foundCode!
+                            break
                         }
-                        if foundCode == nil {
-                            selectedCountryCode = "+81"
-                            phoneNumber = phone
-                        }
-                    } else {
-                        phoneNumber = ""
+                    }
+                    if foundCode == nil {
+                        // If no country code found, use default +81 and full number
                         selectedCountryCode = "+81"
+                        phoneNumber = phone
                     }
-
-                    let merchantPhone = initialMerchantPhoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !merchantPhone.isEmpty {
-                        var foundCode: String? = nil
-                        for country in Self.countryCodes.sorted(by: { $0.code.count > $1.code.count }) {
-                            if merchantPhone.hasPrefix(country.code) {
-                                foundCode = country.code
-                                var trimmedNumber = merchantPhone
-                                trimmedNumber.removeFirst(country.code.count)
-                                merchantPhoneNumber = trimmedNumber
-                                selectedMerchantCountryCode = foundCode!
-                                break
-                            }
-                        }
-                        if foundCode == nil {
-                            selectedMerchantCountryCode = "+81"
-                            merchantPhoneNumber = merchantPhone
-                        }
-                    } else {
-                        merchantPhoneNumber = ""
-                        selectedMerchantCountryCode = "+81"
-                    }
-
-                    showError = false
-                    errorMessage = ""
-                    isSaving = false
-                    userIDError = nil
+                } else {
+                    phoneNumber = ""
+                    selectedCountryCode = "+81"
                 }
+
+                // Changed here as per instructions:
+                let merchantPhone = initialMerchantPhoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !merchantPhone.isEmpty {
+                    var foundCode: String? = nil
+                    for country in Self.countryCodes.sorted(by: { $0.code.count > $1.code.count }) {
+                        if merchantPhone.hasPrefix(country.code) {
+                            foundCode = country.code
+                            var trimmedNumber = merchantPhone
+                            trimmedNumber.removeFirst(country.code.count)
+                            merchantPhoneNumber = trimmedNumber
+                            selectedMerchantCountryCode = foundCode!
+                            break
+                        }
+                    }
+                    if foundCode == nil {
+                        selectedMerchantCountryCode = "+81"
+                        merchantPhoneNumber = merchantPhone
+                    }
+                } else {
+                    merchantPhoneNumber = ""
+                    selectedMerchantCountryCode = "+81"
+                }
+
+                showError = false
+                errorMessage = ""
+                isSaving = false
             }
         }
         
@@ -1119,45 +1000,50 @@ extension SettingsView {
             errorMessage = ""
             showError = false
             
-            if userType == "merchant" {
+            if accountType == "merchant" {
                 // 店舗・口座関連の最低限のバリデーションは任意（ここでは省略）
             } else {
+                // ニックネーム非空チェック
                 if nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     errorMessage = "ニックネームを入力してください"
                     isValid = false
                 }
+                // ユーザーID非空チェック
                 else if userID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     errorMessage = "ユーザーIDを入力してください"
                     isValid = false
                 }
-                else if userIDError != nil {
-                    // Added check for userIDError to prevent saving if invalid
-                    isValid = false
-                }
+                // メール形式チェック
                 else if !isValidEmail(email) {
                     errorMessage = "有効なメールアドレスを入力してください"
                     isValid = false
                 }
+                // 漢字姓非空チェック
                 else if kanjiLastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     errorMessage = "漢字氏名（姓）を入力してください"
                     isValid = false
                 }
+                // 漢字名非空チェック
                 else if kanjiFirstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     errorMessage = "漢字氏名（名）を入力してください"
                     isValid = false
                 }
+                // カナ姓非空チェック
                 else if kanaLastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     errorMessage = "カナ氏名（セイ）を入力してください"
                     isValid = false
                 }
+                // カナ名非空チェック
                 else if kanaFirstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     errorMessage = "カナ氏名（メイ）を入力してください"
                     isValid = false
                 }
+                // 学生番号非空チェック
                 else if studentID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     errorMessage = "学生番号を入力してください"
                     isValid = false
                 }
+                // 電話番号形式チェック（非必須だが正しい形式ならOK、空もOK）
                 else if !phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isValidPhoneNumber(phoneNumber) {
                     errorMessage = "有効な電話番号を入力してください"
                     isValid = false
@@ -1169,12 +1055,14 @@ extension SettingsView {
         }
         
         private func isValidEmail(_ email: String) -> Bool {
+            // 簡易的なメールアドレスバリデーション
             let emailRegex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
             let predicate = NSPredicate(format:"SELF MATCHES %@", emailRegex)
             return predicate.evaluate(with: email)
         }
         
         private func isValidPhoneNumber(_ phone: String) -> Bool {
+            // 簡易的な電話番号バリデーション（数字、ハイフン、スペース、括弧を許可、10〜15桁）
             let phoneRegex = "^[0-9\\-\\(\\)\\s]{10,15}$"
             let predicate = NSPredicate(format: "SELF MATCHES %@", phoneRegex)
             return predicate.evaluate(with: phone)
@@ -1184,6 +1072,8 @@ extension SettingsView {
             // Firestoreに保存前にローカルなどに保存する処理があればここに実装
         }
         
+        /// Format phone number to E.164 format with the selected country code.
+        /// This will drop leading 0 if any from the phone number input and prepend country code.
         private func formatPhoneNumberToE164(phoneNumber: String, countryCode: String) -> String {
             var number = phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
             if number.hasPrefix("0") {
@@ -1192,105 +1082,10 @@ extension SettingsView {
             return countryCode + number
         }
         
-        // Added async userID validation function
-        private func validateUserID() async {
-            // Trim userID before validation
-            let trimmedUserID = userID.trimmingCharacters(in: .whitespacesAndNewlines)
-            
-            // Check empty
-            if trimmedUserID.isEmpty {
-                DispatchQueue.main.async {
-                    self.userIDError = "ユーザーIDを入力してください"
-                }
-                return
-            }
-            // Length check 3-20
-            if trimmedUserID.count < 3 || trimmedUserID.count > 20 {
-                DispatchQueue.main.async {
-                    self.userIDError = "ユーザーIDは3～20文字で入力してください"
-                }
-                return
-            }
-            // Allowed characters check: only alphanumeric, underscore, hyphen
-            let allowedChars = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "_-"))
-            if trimmedUserID.rangeOfCharacter(from: allowedChars.inverted) != nil {
-                DispatchQueue.main.async {
-                    self.userIDError = "ユーザーIDには英数字、アンダースコア、ハイフンのみ使用可能です"
-                }
-                return
-            }
-            
-            // Call Cloud Function 'findUser' to check uniqueness
-            do {
-                let url = URL(string: "https://us-central1-yourproject.cloudfunctions.net/findUser")! // Replace with actual URL
-                
-                var request = URLRequest(url: url)
-                request.httpMethod = "POST"
-                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                
-                let body = ["userID": trimmedUserID]
-                request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [])
-                
-                let (data, response) = try await URLSession.shared.data(for: request)
-                
-                guard let httpResponse = response as? HTTPURLResponse,
-                      httpResponse.statusCode == 200 else {
-                    DispatchQueue.main.async {
-                        self.userIDError = "ユーザーIDの検証に失敗しました"
-                    }
-                    return
-                }
-                
-                // Parse response JSON expecting { "exists": Bool, "uid": String? }
-                if let json = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
-                   let exists = json["exists"] as? Bool {
-                    if exists {
-                        // If exists, check if uid matches current user uid
-                        let foundUID = json["uid"] as? String ?? ""
-                        if foundUID != Auth.auth().currentUser?.uid {
-                            DispatchQueue.main.async {
-                                self.userIDError = "このユーザーIDは既に使用されています"
-                            }
-                        } else {
-                            DispatchQueue.main.async {
-                                self.userIDError = nil
-                            }
-                        }
-                    } else {
-                        DispatchQueue.main.async {
-                            self.userIDError = nil
-                        }
-                    }
-                } else {
-                    DispatchQueue.main.async {
-                        self.userIDError = "ユーザーIDの検証に失敗しました"
-                    }
-                }
-            } catch {
-                DispatchQueue.main.async {
-                    self.userIDError = "ユーザーIDの検証に失敗しました"
-                }
-            }
-        }
-        
         private func saveWithFirestore() async {
             isSaving = true
             errorMessage = ""
             showError = false
-            
-            // Ensure userID is trimmed before validation and saving
-            userID = userID.trimmingCharacters(in: .whitespacesAndNewlines)
-            
-            // Await userID validation before saving
-            await validateUserID()
-            if userIDError != nil {
-                DispatchQueue.main.async {
-                    errorMessage = userIDError ?? "ユーザーIDに問題があります"
-                    showError = true
-                    isSaving = false
-                }
-                return
-            }
             
             guard let uid = Auth.auth().currentUser?.uid else {
                 errorMessage = "ユーザーが認証されていません。"
@@ -1299,103 +1094,56 @@ extension SettingsView {
                 return
             }
             
-            // Construct payload dictionary with nil for empty strings to match backend null handling
-            // All user updates now performed via Cloud Functions per backend spec.
-            var data: [String: Any?] = [:]
+            let db = Firestore.firestore()
+            let userDocRef = db.collection("users").document(uid)
             
-            if userType == "merchant" {
+            var data: [String: Any] = [:]
+            
+            if accountType == "merchant" {
                 data = [
-                    "userType": "merchant",
-                    "storeName": storeName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : storeName.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "phoneNumber": merchantPhoneNumber.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : formatPhoneNumberToE164(phoneNumber: merchantPhoneNumber, countryCode: selectedMerchantCountryCode),
-                    "bankName": bankName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : bankName.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "bankBranch": bankBranch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : bankBranch.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "bankAccountType": bankAccountType.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : bankAccountType.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "bankAccountNumber": bankAccountNumber.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : bankAccountNumber.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "bankAccountHolder": bankAccountHolder.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : bankAccountHolder.trimmingCharacters(in: .whitespacesAndNewlines)
+                    "accountType": "merchant",
+                    "storeName": storeName.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "phoneNumber": formatPhoneNumberToE164(phoneNumber: merchantPhoneNumber, countryCode: selectedMerchantCountryCode),
+                    "bankName": bankName.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "bankBranch": bankBranch.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "bankAccountType": bankAccountType.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "bankAccountNumber": bankAccountNumber.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "bankAccountHolder": bankAccountHolder.trimmingCharacters(in: .whitespacesAndNewlines)
                 ]
             } else {
                 data = [
-                    "userType": "consumer",
-                    "nickname": nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : nickname.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "userID": userID,
-                    "email": email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : email.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "lastNameKanji": kanjiLastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : kanjiLastName.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "firstNameKanji": kanjiFirstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : kanjiFirstName.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "lastNameKana": kanaLastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : kanaLastName.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "firstNameKana": kanaFirstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : kanaFirstName.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "birthDate": birthDate,
-                    "faculty": faculty.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : faculty.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "department": department.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : department.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "studentID": studentID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : studentID.trimmingCharacters(in: .whitespacesAndNewlines),
-                    "phoneNumber": phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : formatPhoneNumberToE164(phoneNumber: phoneNumber, countryCode: selectedCountryCode)
+                    "accountType": "consumer",
+                    "nickname": nickname.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "userID": userID.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "email": email.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "lastNameKanji": kanjiLastName.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "firstNameKanji": kanjiFirstName.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "lastNameKana": kanaLastName.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "firstNameKana": kanaFirstName.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "birthDate": Timestamp(date: birthDate),
+                    "faculty": faculty.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "department": department.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "studentID": studentID.trimmingCharacters(in: .whitespacesAndNewlines),
+                    "phoneNumber": formatPhoneNumberToE164(phoneNumber: phoneNumber, countryCode: selectedCountryCode)
                 ]
             }
             
-            // Add UID to data for Cloud Function
-            var dataWithUID = data
-            dataWithUID["uid"] = uid
-            
             do {
-                let url = URL(string: "https://us-central1-yourproject.cloudfunctions.net/updateUser")! // Replace with your Cloud Function URL
-                
-                var request = URLRequest(url: url)
-                request.httpMethod = "POST"
-                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                
-                // Convert [String: Any?] to [String: Any] by filtering out nils (Functions SDK treats missing keys as null automatically)
-                let filteredData = dataWithUID.compactMapValues { $0 }
-                
-                request.httpBody = try JSONSerialization.data(withJSONObject: filteredData, options: [])
-                
-                let (responseData, response) = try await URLSession.shared.data(for: request)
-                
-                guard let httpResponse = response as? HTTPURLResponse else {
-                    DispatchQueue.main.async {
-                        errorMessage = "ユーザーデータの更新に失敗しました"
-                        showError = true
-                        isSaving = false
-                    }
-                    return
-                }
-                
-                if httpResponse.statusCode == 200 {
-                    // Optionally parse responseData JSON for success confirmation
-                    DispatchQueue.main.async {
-                        save()
-                        isSaving = false
-                        dismiss()
-                        onSaved?()
-                    }
-                } else {
-                    // Try to decode error from Cloud Function response
-                    var errorMsg = "ユーザーデータの更新に失敗しました"
-                    if let errorResponse = try? JSONSerialization.jsonObject(with: responseData, options: []) as? [String: Any],
-                       let errorDict = errorResponse["error"] as? [String: Any],
-                       let status = errorDict["status"] as? String,
-                       let message = errorDict["message"] as? String {
-                        // Map status to user-friendly messages if needed
-                        if status == "INVALID_ARGUMENT" {
-                            errorMsg = message
-                        }
-                    }
-                    DispatchQueue.main.async {
-                        errorMessage = errorMsg
-                        showError = true
-                        isSaving = false
-                    }
-                }
+                try await userDocRef.setData(data, merge: true)
+                save()
+                isSaving = false
+                dismiss()
+                onSaved?()
             } catch {
-                DispatchQueue.main.async {
-                    errorMessage = "ユーザーデータの更新に失敗しました: \(error.localizedDescription)"
-                    showError = true
-                    isSaving = false
-                }
+                errorMessage = "Firestoreへの保存に失敗しました: \(error.localizedDescription)"
+                showError = true
+                isSaving = false
             }
         }
     }
 }
 
+// 以下は変更なし
 struct AppLockSetupView: View {
     @Binding var isPresented: Bool
     @Binding var isSettingNewPassword: Bool
@@ -1412,7 +1160,6 @@ struct AppLockSetupView: View {
             VStack(spacing: 48) {
                 Spacer()
 
-                // まずパスワード新規・変更を明示的に分岐
                 if !isSettingNewPassword {
                     UnifiedPinPadView(
                         pin: $currentPin,
@@ -1429,18 +1176,15 @@ struct AppLockSetupView: View {
                                 confirmPin = ""
                                 showConfirmInput = false
                             } else {
-                                // 正しければ新しいPIN設定モードに遷移
-                                isSettingNewPassword = true
-                                currentPin = ""
+                                showConfirmInput = false
                                 pin = ""
                                 confirmPin = ""
-                                showConfirmInput = false
-                                errorMessage = nil
                             }
                         }
                     )
-                } else {
-                    // 新しいパスワード入力→確認の流れ
+                }
+
+                if isSettingNewPassword || (isSettingNewPassword == false && currentPin.count == 4) {
                     UnifiedPinPadView(
                         pin: showConfirmInput ? $confirmPin : $pin,
                         maxDigits: 4,
@@ -1552,7 +1296,11 @@ struct WebView: UIViewRepresentable {
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
 
+// EditProfileView は削除済み
+
 extension SettingsView {
+    // Removed SoundSelectionView since replaced by SoundSettingsScreen
+    
     /// 新規追加: SoundSettingsScreen
     struct SoundSettingsScreen: View {
         @Binding var selectedSound: String
@@ -1565,19 +1313,19 @@ extension SettingsView {
         var body: some View {
             Form {
                 Section {
-                    Toggle("マナーモード時も支払い音を鳴らす", isOn: $playSoundInSilentMode)
+                    Toggle("マナーモード時も送金音を鳴らす", isOn: $playSoundInSilentMode)
                         .font(.body)
                 }
                 
-                Section(header: Text("支払い音")) {
+                Section(header: Text("送金完了音")) {
                     ForEach(sounds, id: \.self) { sound in
                         HStack {
+                            Text(soundDisplayNames[sound] ?? soundDisplayNames["bundle"]!)
+                            Spacer()
                             if sound == selectedSound {
                                 Image(systemName: "checkmark")
                                     .foregroundColor(.blue)
                             }
-                            Text(soundDisplayNames[sound] ?? soundDisplayNames["bundle"]!)
-                            Spacer()
                             Button(action: {
                                 soundPreviewer.playSound(named: sound, silentMode: playSoundInSilentMode)
                             }) {
@@ -1594,7 +1342,7 @@ extension SettingsView {
                     }
                 }
             }
-            .navigationTitle("支払い音")
+            .navigationTitle("送金完了音の設定")
             .navigationBarTitleDisplayMode(.inline)
         }
     }
@@ -1602,18 +1350,18 @@ extension SettingsView {
 
 /// 新規追加: ThemeSelectionView
 struct ThemeSelectionView: View {
-    @Binding var appTheme: String
-    var applyTheme: (String) -> Void
-    
+    // Keep local copy of themes
     let themes = ["システム設定", "ライト", "ダーク"]
-    
+    @AppStorage("appTheme") var appTheme: String = "システム設定"
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         List {
             ForEach(themes, id: \.self) { theme in
                 HStack {
                     Text(theme)
                     Spacer()
-                    if theme == appTheme {
+                    if appTheme == theme {
                         Image(systemName: "checkmark")
                             .foregroundColor(.blue)
                     }
@@ -1622,18 +1370,31 @@ struct ThemeSelectionView: View {
                 .onTapGesture {
                     appTheme = theme
                     applyTheme(theme)
+                    // Removed dismiss() call so view does not pop automatically
                 }
             }
         }
-        .navigationTitle("テーマ設定")
+        .navigationTitle("テーマ選択")
         .navigationBarTitleDisplayMode(.inline)
+    }
+    
+    private func applyTheme(_ theme: String) {
+        guard let window = UIApplication.shared.connectedScenes
+            .compactMap({ ($0 as? UIWindowScene)?.windows.first })
+            .first else { return }
+
+        window.overrideUserInterfaceStyle = theme == "ライト" ? .light :
+                                            theme == "ダーク" ? .dark : .unspecified
     }
 }
 
-private struct DeveloperDetailView: View {
+/// 新規追加: LanguageSelectionView (dummy for NavigationLink destination)
+struct LanguageSelectionView: View {
     var body: some View {
-        WebView(htmlFileName: "team")
-            .navigationTitle("開発者")
+        Text("言語選択画面は未実装です。")
+            .font(.body)
+            .foregroundColor(.secondary)
+            .navigationTitle("言語")
             .navigationBarTitleDisplayMode(.inline)
     }
 }

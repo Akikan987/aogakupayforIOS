@@ -1,71 +1,10 @@
 import SwiftUI
 import AVFoundation
-import FirebaseFirestore
-import FirebaseFunctions
-import UIKit
 
-struct QRScannerView: View {
-    @State private var showError = false
-    @State private var errorMessage = ""
-    @State private var showSettingsPrompt = false
-    @State private var isLoading = false
-
+struct QRScannerView: UIViewControllerRepresentable {
     var onScan: (String) -> Void
 
-    var body: some View {
-        ZStack {
-            QRScannerViewRepresentable(
-                showError: $showError,
-                errorMessage: $errorMessage,
-                showSettingsPrompt: $showSettingsPrompt,
-                isLoading: $isLoading,
-                onScan: onScan
-            )
-            .alert(isPresented: $showError) {
-                Alert(
-                    title: Text("エラー"),
-                    message: Text(errorMessage),
-                    dismissButton: .default(Text("OK"))
-                )
-            }
-            .alert(isPresented: $showSettingsPrompt) {
-                Alert(
-                    title: Text("カメラアクセスが許可されていません"),
-                    message: Text("カメラの使用許可が必要です。設定画面で許可してください。"),
-                    primaryButton: .default(Text("設定を開く"), action: {
-                        if let url = URL(string: UIApplication.openSettingsURLString),
-                           UIApplication.shared.canOpenURL(url) {
-                            UIApplication.shared.open(url)
-                        }
-                    }),
-                    secondaryButton: .cancel(Text("キャンセル"))
-                )
-            }
-
-            if isLoading {
-                Color.black.opacity(0.4)
-                    .edgesIgnoringSafeArea(.all)
-                ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                    .scaleEffect(1.5)
-                    .accessibilityLabel(Text("読み込み中"))
-            }
-        }
-    }
-}
-
-private struct QRScannerViewRepresentable: UIViewControllerRepresentable {
-    @Binding var showError: Bool
-    @Binding var errorMessage: String
-    @Binding var showSettingsPrompt: Bool
-    @Binding var isLoading: Bool
-    var onScan: (String) -> Void
-
-    init(showError: Binding<Bool>, errorMessage: Binding<String>, showSettingsPrompt: Binding<Bool>, isLoading: Binding<Bool>, onScan: @escaping (String) -> Void) {
-        self._showError = showError
-        self._errorMessage = errorMessage
-        self._showSettingsPrompt = showSettingsPrompt
-        self._isLoading = isLoading
+    init(onScan: @escaping (String) -> Void) {
         self.onScan = onScan
     }
 
@@ -86,11 +25,7 @@ private struct QRScannerViewRepresentable: UIViewControllerRepresentable {
         guard let videoCaptureDevice = AVCaptureDevice.default(for: .video),
               let videoInput = try? AVCaptureDeviceInput(device: videoCaptureDevice),
               captureSession.canAddInput(videoInput) else {
-            DispatchQueue.main.async {
-                self.showSettingsPrompt = true
-                self.errorMessage = "カメラへのアクセスに失敗しました。設定を確認し、アプリのカメラ使用許可を許可してください。"
-                self.showError = true
-            }
+            print("❌ カメラ入力を追加できません")
             return viewController
         }
         captureSession.addInput(videoInput)
@@ -101,10 +36,7 @@ private struct QRScannerViewRepresentable: UIViewControllerRepresentable {
             metadataOutput.setMetadataObjectsDelegate(context.coordinator, queue: .main)
             metadataOutput.metadataObjectTypes = [.qr]
         } else {
-            DispatchQueue.main.async {
-                self.showError = true
-                self.errorMessage = "QRコードの読み取り機能を初期化できませんでした。アプリを再起動してお試しください。"
-            }
+            print("❌ QRコードの出力を追加できません")
         }
 
         // --- Camera Preview Layer ---
@@ -139,8 +71,6 @@ private struct QRScannerViewRepresentable: UIViewControllerRepresentable {
             cancelButton.heightAnchor.constraint(equalToConstant: 44)
         ])
 
-        UIAccessibility.post(notification: .layoutChanged, argument: cancelButton)
-
         // --- Flash Button ---
         let flashButton = UIButton(type: .system)
         flashButton.translatesAutoresizingMaskIntoConstraints = false
@@ -161,22 +91,15 @@ private struct QRScannerViewRepresentable: UIViewControllerRepresentable {
         // CoordinatorにflashButtonを保持
         context.coordinator.flashButton = flashButton
 
-        // トーチ非搭載の場合はフラッシュボタン非表示または無効化
-        if let device = AVCaptureDevice.default(for: .video), device.hasTorch == false {
-            flashButton.isEnabled = false
-            flashButton.isHidden = true
-        }
-
         // --- Instruction Label ---
         let instructionLabel = UILabel()
         instructionLabel.translatesAutoresizingMaskIntoConstraints = false
-        instructionLabel.text = "QRコードをかざしてください"
+        instructionLabel.text = "QRコードを枠内にかざしてください"
         instructionLabel.textColor = .white
         instructionLabel.backgroundColor = .clear
-        instructionLabel.font = UIFont.preferredFont(forTextStyle: .title2)
-        instructionLabel.adjustsFontForContentSizeCategory = true
+        instructionLabel.font = UIFont.systemFont(ofSize: 20, weight: .semibold)
         instructionLabel.textAlignment = .center
-        instructionLabel.accessibilityLabel = "QRコードをかざしてください"
+        instructionLabel.accessibilityLabel = "QRコードを枠内にかざしてください"
         viewController.view.addSubview(instructionLabel)
 
         // scanSize is used for layout of instructionLabel
@@ -188,8 +111,6 @@ private struct QRScannerViewRepresentable: UIViewControllerRepresentable {
             instructionLabel.trailingAnchor.constraint(equalTo: viewController.view.trailingAnchor, constant: -32),
             instructionLabel.heightAnchor.constraint(equalToConstant: 40)
         ])
-
-        UIAccessibility.post(notification: .layoutChanged, argument: instructionLabel)
 
         // --- Start session and reset scanner state ---
         DispatchQueue.global(qos: .userInitiated).async {
@@ -205,14 +126,11 @@ private struct QRScannerViewRepresentable: UIViewControllerRepresentable {
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 
     class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
-        var parent: QRScannerViewRepresentable
+        var parent: QRScannerView
         var captureSession: AVCaptureSession?
         weak var parentVC: UIViewController?
         var overlayLayer: CAShapeLayer?  // 追加
         var flashButton: UIButton?       // フラッシュボタン参照保持
-
-        // Firebase Functions
-        let functions = Functions.functions(region: "asia-northeast1")
 
         // スキャン済みフラグ。変更時にログ出力
         var hasScanned: Bool = false {
@@ -221,79 +139,23 @@ private struct QRScannerViewRepresentable: UIViewControllerRepresentable {
             }
         }
 
-        init(parent: QRScannerViewRepresentable) {
+        init(parent: QRScannerView) {
             self.parent = parent
         }
 
         func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
-            guard !hasScanned else { return }
-            guard let metadataObject = metadataObjects.first as? AVMetadataMachineReadableCodeObject else { return }
-            let scannedValue = metadataObject.stringValue ?? ""
+            guard !hasScanned,
+                  let metadataObject = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
+                  let scannedValue = metadataObject.stringValue else { return }
+            hasScanned = true
 
-            if scannedValue.isEmpty {
-                // invalid scanned value
-                DispatchQueue.main.async {
-                    self.parent.showError = true
-                    self.parent.errorMessage = "QRコードの内容が不正です。正しいQRコードを使用して再度お試しください。"
-                    self.overlayLayer?.fillColor = UIColor.black.withAlphaComponent(0.7).cgColor
-                    self.hasScanned = false
-                }
-                return
-            }
-
-            parent.isLoading = true
-
-            // UIロック中を明示的に表示（オーバーレイ色を変更）
+            // スキャン成功時にoverlayLayerの色を半透明の緑に変更
             DispatchQueue.main.async {
-                self.overlayLayer?.fillColor = UIColor.black.withAlphaComponent(0.4).cgColor
+                self.overlayLayer?.fillColor = UIColor.green.withAlphaComponent(0.3).cgColor
+                self.captureSession?.stopRunning()
+                self.parent.onScan(scannedValue)
+                // このサンプルではonScanで画面遷移等を担当
             }
-
-            if isUIDFormat(scannedValue) {
-                // UID形式の場合はそのままonScan
-                DispatchQueue.main.async {
-                    self.hasScanned = true
-                    self.overlayLayer?.fillColor = UIColor.green.withAlphaComponent(0.3).cgColor
-                    self.captureSession?.stopRunning()
-                    self.parent.isLoading = false
-                    self.parent.onScan(scannedValue)
-                }
-            } else {
-                // UID形式でなければUserRepositoryでuserID→uid変換を試みる (async/await)
-                Task {
-                    do {
-                        let uid = try await DummyUserRepository().fetchUID(forUserID: scannedValue)
-                        DispatchQueue.main.async {
-                            self.parent.isLoading = false
-                            guard !uid.isEmpty else {
-                                self.parent.showError = true
-                                self.parent.errorMessage = "該当のユーザーが見つかりません。QRコードとネットワーク接続を確認し、もう一度お試しください。"
-                                self.hasScanned = false
-                                self.overlayLayer?.fillColor = UIColor.black.withAlphaComponent(0.7).cgColor
-                                return
-                            }
-                            self.hasScanned = true
-                            self.overlayLayer?.fillColor = UIColor.green.withAlphaComponent(0.3).cgColor
-                            self.captureSession?.stopRunning()
-                            self.parent.onScan(uid)
-                        }
-                    } catch {
-                        DispatchQueue.main.async {
-                            self.parent.isLoading = false
-                            print("❌ fetchUID error: \(error)")
-                            self.parent.showError = true
-                            self.parent.errorMessage = "ユーザー情報の取得に失敗しました。ネットワーク接続をご確認ください。"
-                            self.hasScanned = false
-                            self.overlayLayer?.fillColor = UIColor.black.withAlphaComponent(0.7).cgColor
-                        }
-                    }
-                }
-            }
-        }
-
-        /// UID形式かどうか判定（28文字、英数字＋_- のみ許容）
-        func isUIDFormat(_ value: String) -> Bool {
-            let pattern = "^[A-Za-z0-9_-]{28}$"
-            return (value.range(of: pattern, options: .regularExpression) != nil)
         }
 
         @objc func dismissScanner() {
@@ -324,10 +186,6 @@ private struct QRScannerViewRepresentable: UIViewControllerRepresentable {
                 device.unlockForConfiguration()
             } catch {
                 print("❌ Error toggling flash: \(error)")
-                DispatchQueue.main.async {
-                    self.parent.showError = true
-                    self.parent.errorMessage = "フラッシュの切り替え中にエラーが発生しました。"
-                }
             }
         }
 
@@ -367,13 +225,10 @@ private class ScannerOverlayViewController: UIViewController {
 
     // スキャン枠の矩形。画面中央の64%サイズ
     private var scanRect: CGRect {
-        let safeAreaInsets = view.safeAreaInsets
-        let availableWidth = view.bounds.width - safeAreaInsets.left - safeAreaInsets.right
-        let availableHeight = view.bounds.height - safeAreaInsets.top - safeAreaInsets.bottom
-        let size = min(availableWidth, availableHeight) * 0.64
+        let size = min(view.bounds.width, view.bounds.height) * 0.64
         return CGRect(
-            x: safeAreaInsets.left + (availableWidth - size) / 2,
-            y: safeAreaInsets.top + (availableHeight - size) / 2,
+            x: (view.bounds.width - size) / 2,
+            y: (view.bounds.height - size) / 2,
             width: size,
             height: size
         )
@@ -412,15 +267,5 @@ private class ScannerOverlayViewController: UIViewController {
         lineLayer.frame = view.bounds
         let linePath = UIBezierPath(roundedRect: scanRect, cornerRadius: cornerRadius)
         lineLayer.path = linePath.cgPath
-    }
-}
-
-// ====== DummyUserRepository.dummy ======
-struct DummyUserRepository {
-    func fetchUID(forUserID userID: String) async throws -> String {
-        if userID.count == 28 {
-            return userID
-        }
-        return "DEMOUID0123456789ABCDEFGHXYZ"
     }
 }

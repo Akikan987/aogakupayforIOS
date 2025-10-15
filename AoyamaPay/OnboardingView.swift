@@ -8,12 +8,21 @@
 import SwiftUI
 import FirebaseAuth
 import FirebaseFirestore
-import FirebaseFunctions
 import WebKit
 import Foundation
 import UIKit
 
-// グローバルenum AccountTypeを使うため、ここでのBankAccountType定義は削除
+enum BankAccountType: String, CaseIterable, Identifiable, Codable {
+    case futsu // 普通
+    case toza  // 当座
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .futsu: return "普通"
+        case .toza: return "当座"
+        }
+    }
+}
 
 struct CountryCode: Decodable, Identifiable {
     let code: String
@@ -36,29 +45,6 @@ extension CountryCode {
     }
 }
 
-// FacultyDepartment構造体およびextensionはFacultyDepartments.json 由来
-struct FacultyDepartment: Decodable, Identifiable {
-    let faculty: String
-    let departments: [String]
-    var id: String { faculty }
-}
-
-extension FacultyDepartment {
-    // FacultyDepartments.json 由来の学部・学科リストを取得
-    static let all: [FacultyDepartment] = {
-        guard let url = Bundle.main.url(forResource: "FacultyDepartments", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let list = try? JSONDecoder().decode([FacultyDepartment].self, from: data) else {
-            return []
-        }
-        return list
-    }()
-
-    static func loadAll() -> [FacultyDepartment] {
-        return FacultyDepartment.all
-    }
-}
-
 extension OnboardingView {
     struct ConsumerForm {
         var email = ""
@@ -77,9 +63,7 @@ extension OnboardingView {
         var faculty = ""
         var department = ""
         var facultyTouched = false
-        var departmentTouched = false  // 追加: 学科未選択エラー制御用
         var countryCodeIndex = 0
-        var userID = ""
     }
     struct MerchantForm {
         var email = ""
@@ -87,11 +71,9 @@ extension OnboardingView {
         var passwordConfirm = ""
         var storeName = ""
         var phoneNumber = ""
-        var bankName = ""                         // 追加: 金融機関名
+        var bankName = ""
         var branchName = ""
-        // AccountTypeはグローバルenum AccountTypeを使用
-        // 変更: bankAccountTypeを文字列として扱う
-        var bankAccountType = "普通"              // 変更: デフォルトを「普通」に設定
+        var bankAccountType: BankAccountType = .futsu
         var accountNumber = ""
         var accountHolder = ""
         var representativeLastNameKanji = ""
@@ -100,8 +82,6 @@ extension OnboardingView {
         var representativeFirstNameKana = ""
         var representativeStudentID = ""
         var countryCodeIndex = 0
-        var userID = ""
-        var wantsBankTransfer: Bool = false
     }
 }
 
@@ -120,7 +100,6 @@ struct OnboardingView: View {
     @State private var consumerForm = ConsumerForm()
     @State private var merchantForm = MerchantForm()
     @State private var countryCodes: [CountryCode] = []
-    @State private var facultyDepartments: [FacultyDepartment] = []
     @State private var fieldErrors: [String] = []
 
     @State private var showPassword: Bool = false
@@ -135,7 +114,6 @@ struct OnboardingView: View {
     @State private var registrationError: String? = nil
     @State private var isEmailVerificationSent: Bool = false
     @State private var isEmailVerified: Bool = false
-    @State private var resendVerificationMessage: String? = nil
 
     // Sign In Sheet states replaced by navigation
     @State private var signInEmail: String = ""
@@ -148,12 +126,22 @@ struct OnboardingView: View {
     // Terms sheet
     @State private var showTermsSheet: Bool = false
 
-    // 新しい口座種別リスト
-    private let accountTypeList = ["普通", "当座", "貯蓄"]
+    private let facultiesAndDepartments: [String: [String]] = [
+        "文学部": ["英米文学科", "フランス文学科", "日本文学科", "史学科", "比較芸術学科"],
+        "教育人間科学部": ["教育学科", "心理学科"],
+        "経済学部": ["経済学科", "現代経済デザイン学科"],
+        "法学部": ["法学科", "ヒューマンライツ学科"],
+        "経営学部": ["経営学科", "マーケティング学科"],
+        "国際政治経済学部": ["国際政治学科", "国際経済学科", "国際コミュニケーション学科"],
+        "総合文化政策学部": ["総合文化政策学科"],
+        "理工学部": ["物理科学科", "数理サイエンス学科", "化学・生命科学科", "電気電子工学科", "機械創造工学科", "経営システム工学科", "情報テクノロジー学科"],
+        "社会情報学部": ["社会情報学科"],
+        "地球社会共生学部": ["地球社会共生学科"],
+        "コミュニティ人間科学部": ["コミュニティ人間科学科"]
+    ]
 
     var departmentsForSelectedFaculty: [String] {
-        // facultyDepartmentsはFacultyDepartments.json 由来のリストであり、選択学部に対応する学科を返す
-        facultyDepartments.first(where: { $0.faculty == consumerForm.faculty })?.departments ?? []
+        facultiesAndDepartments[consumerForm.faculty] ?? []
     }
 
     var body: some View {
@@ -177,7 +165,7 @@ struct OnboardingView: View {
                             .foregroundColor(Color.primary)
                             .multilineTextAlignment(.center)
 
-                        Text("青学ペイで青山祭をもっと便利で賢く！")
+                        Text("Aoyama Payで青山祭をもっと便利で賢く！")
                             .font(.system(size: 17))
                             .foregroundColor(Color.secondary)
                             .multilineTextAlignment(.center)
@@ -255,10 +243,6 @@ struct OnboardingView: View {
                 if countryCodes.isEmpty {
                     countryCodes = CountryCode.all
                 }
-                // facultyDepartmentsはFacultyDepartments.json からロード
-                if facultyDepartments.isEmpty {
-                    facultyDepartments = FacultyDepartment.all // FacultyDepartments.json からロード
-                }
             }
         }
     }
@@ -270,7 +254,7 @@ struct OnboardingView: View {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 32) {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("青学ペイ アカウントを作成")
+                        Text("Aoyama Pay アカウントを作成")
                             .font(.largeTitle)
                             .fontWeight(.bold)
                             .foregroundColor(Color.primary)
@@ -279,7 +263,7 @@ struct OnboardingView: View {
                             .padding(.horizontal, 24)
                             .frame(maxWidth: .infinity, alignment: .leading)
 
-                        Text("青学ペイは青山学院大学の関係者だけがご利用いただけます。")
+                        Text("Aoyama Payは青山学院大学の関係者だけがご利用いただけます。")
                             .font(.body)
                             .foregroundColor(Color.secondary)
                             .lineSpacing(5)
@@ -302,37 +286,6 @@ struct OnboardingView: View {
                                 .foregroundColor(Color.accentColor)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 24)
-
-                            Text("メールが届かない場合は迷惑メールフォルダもご確認ください。")
-                                .font(.caption)
-                                .foregroundColor(Color.secondary)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 24)
-
-                            Button(action: {
-                                resendVerificationMessage = nil
-                                if Task.isCancelled { return }
-                                resendEmailVerification()
-                            }) {
-                                Text("認証メールを再送")
-                                    .font(.footnote.weight(.semibold))
-                                    .foregroundColor(.white)
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: 44)
-                                    .background(Color.accentColor)
-                                    .cornerRadius(14)
-                            }
-                            .padding(.horizontal, 24)
-                            .disabled(isRegistering)
-                            .opacity(isRegistering ? 0.5 : 1.0)
-
-                            if let resendVerificationMessage = resendVerificationMessage {
-                                Text(resendVerificationMessage)
-                                    .font(.footnote)
-                                    .foregroundColor(resendVerificationMessage.contains("成功") ? Color.green : Color.red)
-                                    .multilineTextAlignment(.center)
-                                    .padding(.horizontal, 24)
-                            }
 
                             Button(action: {
                                 if Task.isCancelled { return }
@@ -378,28 +331,12 @@ struct OnboardingView: View {
                                 .padding(.horizontal, 24)
                                 .padding(.bottom, 6)
 
-                                FieldRow(
-                                    title: "ユーザーID",
-                                    placeholder: "任意のIDを入力",
-                                    text: $consumerForm.userID,
-                                    error: userIDError,
-                                    hint: "半角英数字・6〜20文字以内、予約語は不可",
-                                    onCommit: { validateUserID() },
-                                    keyboardType: .asciiCapable,
-                                    autocapitalization: .none
-                                )
-                                .environment(\.colorScheme, colorScheme)
-                                .padding(.horizontal, 24)
-                                .padding(.bottom, 6)
-
-                                // 【追加】ユーザーIDとパスワードの間に区分線を追加（merchantと同様）
                                 Divider()
                                     .frame(height: 1.8)
                                     .background(colorScheme == .dark ? Color.white.opacity(0.10) : Color.gray.opacity(0.25))
                                     .padding(.vertical, 6)
                                     .padding(.horizontal, 24)
 
-                                // 追加: consumerのパスワード入力欄復活 (merchantと同様)
                                 FieldRow(
                                     title: "パスワード",
                                     placeholder: "パスワードを入力",
@@ -439,34 +376,19 @@ struct OnboardingView: View {
                                     .padding(.vertical, 6)
                                     .padding(.horizontal, 24)
 
-                                VStack(alignment: .leading, spacing: 12) { // Changed spacing from 0 to 12 to match FieldRow spacing
-                                    VStack(alignment: .leading, spacing: 12) { // Added spacing for text and description to align with FieldRows
-                                        Text("氏名（漢字）")
-                                            .font(.callout)
-                                            .fontWeight(.bold)
-                                            .foregroundColor(.secondary)
-                                            .textCase(.uppercase)
-                                        
-                                        Text("学生証に記載されている通りに正確に入力してください。")
-                                            .font(.caption2)
-                                            .foregroundColor(.gray)
-                                    }
-                                    .padding(.horizontal, 24)
-
-                                    FieldRowPair(
-                                        title: "",
-                                        firstTitle: "姓",
-                                        firstText: $consumerForm.lastNameKanji,
-                                        firstError: lastNameKanjiError,
-                                        firstOnCommit: { validateLastNameKanji() },
-                                        secondTitle: "名",
-                                        secondText: $consumerForm.firstNameKanji,
-                                        secondError: firstNameKanjiError,
-                                        secondOnCommit: { validateFirstNameKanji() }
-                                    )
-                                    .environment(\.colorScheme, colorScheme)
-                                    .padding(.horizontal, 24)
-                                }
+                                FieldRowPair(
+                                    title: "氏名（漢字）",
+                                    firstTitle: "姓",
+                                    firstText: $consumerForm.lastNameKanji,
+                                    firstError: lastNameKanjiError,
+                                    firstOnCommit: { validateLastNameKanji() },
+                                    secondTitle: "名",
+                                    secondText: $consumerForm.firstNameKanji,
+                                    secondError: firstNameKanjiError,
+                                    secondOnCommit: { validateFirstNameKanji() }
+                                )
+                                .environment(\.colorScheme, colorScheme)
+                                .padding(.horizontal, 24)
                                 .padding(.bottom, 6)
 
                                 FieldRowPair(
@@ -642,17 +564,15 @@ struct OnboardingView: View {
                                         .font(.callout).bold()
                                         .textCase(.uppercase)
 
-                                    // FacultyDepartments.json の内容を元に選択肢を構築 - 学部メニュー
                                     Menu {
-                                        if !facultyDepartments.isEmpty {
-                                            ForEach(facultyDepartments) { fd in
+                                        if !OnboardingView.facultyList.isEmpty {
+                                            ForEach(OnboardingView.facultyList, id: \.self) { facultyName in
                                                 Button {
-                                                    consumerForm.faculty = fd.faculty
+                                                    consumerForm.faculty = facultyName
                                                     consumerForm.department = ""
                                                     consumerForm.facultyTouched = true
-                                                    consumerForm.departmentTouched = false  // 学部変更時は学科タッチリセット
                                                 } label: {
-                                                    Text(fd.faculty)
+                                                    Text(facultyName)
                                                 }
                                             }
                                         } else {
@@ -696,15 +616,13 @@ struct OnboardingView: View {
                                 .padding(.horizontal, 24)
                                 .padding(.bottom, 6)
 
-                                // 修正箇所ここから
-                                VStack(alignment: .leading, spacing: 12) {
-                                    Text("学科")
-                                        .foregroundColor(.secondary)
-                                        .font(.callout).bold()
-                                        .textCase(.uppercase)
+                                if !consumerForm.faculty.isEmpty {
+                                    VStack(alignment: .leading, spacing: 12) {
+                                        Text("学科")
+                                            .foregroundColor(.secondary)
+                                            .font(.callout).bold()
+                                            .textCase(.uppercase)
 
-                                    VStack(alignment: .leading, spacing: 0) {
-                                        // FacultyDepartments.json の内容を元に選択肢を構築 - 学科メニュー
                                         Menu {
                                             if !departmentsForSelectedFaculty.isEmpty {
                                                 ForEach(departmentsForSelectedFaculty, id: \.self) { dept in
@@ -738,28 +656,23 @@ struct OnboardingView: View {
                                             .overlay(
                                                 RoundedRectangle(cornerRadius: 16)
                                                     .stroke(
-                                                        (consumerForm.departmentTouched && consumerForm.department.isEmpty) ? Color.red :
+                                                        (consumerForm.facultyTouched && !consumerForm.faculty.isEmpty && consumerForm.department.isEmpty) ? Color.red :
                                                         (colorScheme == .dark ? Color.white.opacity(0.3) : Color.gray.opacity(0.35)),
                                                         lineWidth: 1.5
                                                     )
                                             )
                                         }
+                                        if consumerForm.facultyTouched && !consumerForm.faculty.isEmpty && consumerForm.department.isEmpty {
+                                            Text("※ 学科を選択してください。")
+                                                .font(.caption2)
+                                                .foregroundColor(.red)
+                                                .padding(.top, 2)
+                                                .padding(.leading, 2)
+                                        }
                                     }
-                                    .onTapGesture {
-                                        consumerForm.departmentTouched = true
-                                    }
-
-                                    if consumerForm.departmentTouched && consumerForm.department.isEmpty {
-                                        Text("※ 学科を選択してください。")
-                                            .font(.caption2)
-                                            .foregroundColor(.red)
-                                            .padding(.top, 2)
-                                            .padding(.leading, 2)
-                                    }
+                                    .padding(.horizontal, 24)
+                                    .padding(.bottom, 6)
                                 }
-                                .padding(.horizontal, 24)
-                                .padding(.bottom, 6)
-                                // 修正箇所ここまで
 
                                 FieldRow(
                                     title: "ニックネーム",
@@ -781,14 +694,14 @@ struct OnboardingView: View {
                                         .font(.callout).bold()
                                         .textCase(.uppercase)
 
-                                    HStack(spacing: 16) {
-                                        Picker(selection: $consumerForm.countryCodeIndex, label: Text(countryCodes.indices.contains(consumerForm.countryCodeIndex) ? countryCodes[consumerForm.countryCodeIndex].name : "日本")) {
+                                    HStack(spacing: 8) {
+                                        Picker(selection: $consumerForm.countryCodeIndex, label: Text(countryCodes.indices.contains(consumerForm.countryCodeIndex) ? countryCodes[consumerForm.countryCodeIndex].code : "+81")) {
                                             if countryCodes.isEmpty {
                                                 Text("選択肢がありません")
                                             } else {
                                                 ForEach(countryCodes.indices, id: \.self) { idx in
                                                     let country = countryCodes[idx]
-                                                    Text(country.name).tag(idx)
+                                                    Text("\(country.code)（\(country.name)）").tag(idx)
                                                 }
                                             }
                                         }
@@ -808,7 +721,7 @@ struct OnboardingView: View {
                                             text: $consumerForm.phoneNumber,
                                             keyboardType: .numberPad,
                                             autocapitalization: .none,
-                                            error: nil,
+                                            error: phoneError,
                                             colorScheme: colorScheme
                                         )
                                         .onChange(of: consumerForm.phoneNumber) { _, _ in
@@ -837,20 +750,6 @@ struct OnboardingView: View {
                                     onCommit: { validateEmail() },
                                     keyboardType: .emailAddress,
                                     textContentType: .emailAddress,
-                                    autocapitalization: .none
-                                )
-                                .environment(\.colorScheme, colorScheme)
-                                .padding(.horizontal, 24)
-                                .padding(.bottom, 6)
-
-                                FieldRow(
-                                    title: "ユーザーID",
-                                    placeholder: "任意のIDを入力",
-                                    text: $merchantForm.userID,
-                                    error: userIDError,
-                                    hint: "半角英数字・6〜20文字以内、予約語は不可",
-                                    onCommit: { validateUserID() },
-                                    keyboardType: .asciiCapable,
                                     autocapitalization: .none
                                 )
                                 .environment(\.colorScheme, colorScheme)
@@ -916,60 +815,92 @@ struct OnboardingView: View {
                                 .padding(.bottom, 6)
 
                                 VStack(alignment: .leading, spacing: 12) {
-                                    Toggle(isOn: $merchantForm.wantsBankTransfer) {
-                                        Text("売上金の口座振り込みを希望しますか？")
-                                            .font(.body)
-                                            .foregroundColor(.primary)
-                                    }
-                                    //.toggleStyle(.checkbox) // Removed as per instruction if present
-                                    .padding(.horizontal, 24)
-                                }
-                                .padding(.bottom, 6)
-
-                                if merchantForm.wantsBankTransfer {
-                                    VStack(alignment: .leading, spacing: 12) {
-                                        Text("口座情報")
-                                            .font(.headline)
-                                            .frame(maxWidth: .infinity, alignment: .leading) // 左寄せ
-                                            .padding(.horizontal, 24)
-
-                                        Text("売上精算金を振込で受け取り希望の場合は、入力してください。")
-                                            .font(.caption)
-                                            .foregroundColor(.secondary)
-                                            .frame(maxWidth: .infinity, alignment: .leading) // 左寄せ
-                                            .padding(.horizontal, 24)
-                                    }
-
-                                    // 【追加】金融機関名入力欄を口座情報の一番上に追加
-                                    FieldRow(
-                                        title: "金融機関名",
-                                        placeholder: "金融機関名を入力",
-                                        text: $merchantForm.bankName,
-                                        error: bankNameError,
-                                        onCommit: { validateBankName() },
-                                        keyboardType: .default,
-                                        autocapitalization: .none
-                                    )
-                                    .environment(\.colorScheme, colorScheme)
-                                    .padding(.horizontal, 24)
-                                    .padding(.bottom, 6)
-
-                                    Text("口座番号")
+                                    Text("電話番号 (ハイフンなし)")
                                         .foregroundColor(.secondary)
                                         .font(.callout).bold()
                                         .textCase(.uppercase)
-                                        .padding(.leading, 4)
-                                        .padding(.bottom, 6)
 
-                                    HStack(spacing: 16) {
-                                        Picker("口座種別", selection: $merchantForm.bankAccountType) {
-                                            // AccountType enumを使わずに固定文字列リストで実装
-                                            ForEach(accountTypeList, id: \.self) { type in
-                                                Text(type).tag(type)
+                                    HStack(spacing: 8) {
+                                        Picker(selection: $merchantForm.countryCodeIndex, label: Text(countryCodes.indices.contains(merchantForm.countryCodeIndex) ? countryCodes[merchantForm.countryCodeIndex].code : "+81")) {
+                                            if countryCodes.isEmpty {
+                                                Text("選択肢がありません")
+                                            } else {
+                                                ForEach(countryCodes.indices, id: \.self) { idx in
+                                                    let country = countryCodes[idx]
+                                                    Text("\(country.code)（\(country.name)）").tag(idx)
+                                                }
                                             }
                                         }
                                         .pickerStyle(.menu)
                                         .frame(width: 90)
+                                        .padding(.horizontal, 10)
+                                        .frame(height: 54)
+                                        .background(colorScheme == .light ? Color.white : Color(.secondarySystemBackground))
+                                        .cornerRadius(16)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 16)
+                                                .stroke(phoneError == nil ? (colorScheme == .dark ? Color.white.opacity(0.3) : Color.gray.opacity(0.35)) : Color.red, lineWidth: 1.5)
+                                        )
+
+                                        refinedTextField(
+                                            placeholder: "09012345678",
+                                            text: $merchantForm.phoneNumber,
+                                            keyboardType: .numberPad,
+                                            autocapitalization: .none,
+                                            error: phoneError,
+                                            colorScheme: colorScheme
+                                        )
+                                        .onChange(of: merchantForm.phoneNumber) { _, _ in
+                                            validatePhoneNumber()
+                                        }
+                                    }
+                                    .frame(height: 54)
+
+                                    if let phoneError = phoneError {
+                                        Text(phoneError)
+                                            .font(.caption2)
+                                            .foregroundColor(.red)
+                                            .padding(.top, 2)
+                                            .padding(.leading, 2)
+                                    }
+                                }
+                                .padding(.horizontal, 24)
+                                .padding(.bottom, 6)
+
+                                Divider()
+                                    .frame(height: 1.8)
+                                    .background(colorScheme == .dark ? Color.white.opacity(0.10) : Color.gray.opacity(0.25))
+                                    .padding(.vertical, 6)
+                                    .padding(.horizontal, 24)
+
+                                VStack(alignment: .leading, spacing: 12) {
+                                    Text("口座情報")
+                                        .font(.headline)
+                                        .padding(.bottom, 4)
+                                        .padding(.horizontal, 24)
+
+                                    Text("売上精算金を振込で受け取り希望の場合は、入力してください。")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                        .padding(.bottom, 8)
+                                        .padding(.horizontal, 24)
+                                }
+
+                                // Updated account type and account number section
+                                HStack(alignment: .top, spacing: 8) {
+                                    VStack(alignment: .leading, spacing: 12) {
+                                        Text("口座種別")
+                                            .foregroundColor(.secondary)
+                                            .font(.callout).bold()
+                                            .textCase(.uppercase)
+
+                                        Picker("口座種別", selection: $merchantForm.bankAccountType) {
+                                            ForEach(BankAccountType.allCases) { type in
+                                                Text(type.label).tag(type)
+                                            }
+                                        }
+                                        .pickerStyle(.menu)
+                                        .frame(width: 110)
                                         .padding(.horizontal, 10)
                                         .frame(height: 54)
                                         .background(colorScheme == .light ? Color.white : Color(.secondarySystemBackground))
@@ -982,6 +913,21 @@ struct OnboardingView: View {
                                             validateAccountType()
                                         }
 
+                                        if let accountTypeError = accountTypeError {
+                                            Text(accountTypeError)
+                                                .font(.caption2)
+                                                .foregroundColor(.red)
+                                                .padding(.top, 2)
+                                                .padding(.leading, 2)
+                                        }
+                                    }
+
+                                    VStack(alignment: .leading, spacing: 12) {
+                                        Text("口座番号")
+                                            .foregroundColor(.secondary)
+                                            .font(.callout).bold()
+                                            .textCase(.uppercase)
+
                                         refinedTextField(
                                             placeholder: "口座番号を入力",
                                             text: $merchantForm.accountNumber,
@@ -991,88 +937,82 @@ struct OnboardingView: View {
                                             colorScheme: colorScheme
                                         )
                                         .frame(height: 54)
-                                        .frame(maxWidth: .infinity) // 追加: 電話番号入力と同じ幅にするため
+                                        .onChange(of: merchantForm.accountNumber) { _, _ in
+                                            validateAccountNumber()
+                                        }
+                                        .frame(maxWidth: .infinity)
+
+                                        if let accountNumberError = accountNumberError {
+                                            Text(accountNumberError)
+                                                .font(.caption2)
+                                                .foregroundColor(.red)
+                                                .padding(.top, 2)
+                                                .padding(.leading, 2)
+                                        }
                                     }
-                                    .frame(minWidth: 0, maxWidth: .infinity) // 追加: HStack幅を広げる
-                                    .padding(.horizontal, 24)
-
-                                    if let accountTypeError = accountTypeError {
-                                        Text(accountTypeError)
-                                            .font(.caption2)
-                                            .foregroundColor(.red)
-                                            .padding(.top, 2)
-                                            .padding(.leading, 28)
-                                    }
-                                    if let accountNumberError = accountNumberError {
-                                        Text(accountNumberError)
-                                            .font(.caption2)
-                                            .foregroundColor(.red)
-                                            .padding(.top, 2)
-                                            .padding(.leading, 28)
-                                    }
-
-                                    FieldRow(
-                                        title: "口座名義人",
-                                        placeholder: "口座名義人を入力",
-                                        text: $merchantForm.accountHolder,
-                                        error: accountHolderError,
-                                        onCommit: { validateAccountHolder() },
-                                        keyboardType: .default,
-                                        autocapitalization: .none
-                                    )
-                                    .environment(\.colorScheme, colorScheme)
-                                    .padding(.horizontal, 24)
-                                    .padding(.bottom, 6)
-
-                                    Divider()
-                                        .frame(height: 1.8)
-                                        .background(colorScheme == .dark ? Color.white.opacity(0.10) : Color.gray.opacity(0.25))
-                                        .padding(.vertical, 6)
-                                        .padding(.horizontal, 24)
-
-                                    FieldRowPair(
-                                        title: "代表者氏名（漢字）",
-                                        firstTitle: "姓",
-                                        firstText: $merchantForm.representativeLastNameKanji,
-                                        firstError: representativeLastNameKanjiError,
-                                        firstOnCommit: { validateRepresentativeLastNameKanji() },
-                                        secondTitle: "名",
-                                        secondText: $merchantForm.representativeFirstNameKanji,
-                                        secondError: representativeFirstNameKanjiError,
-                                        secondOnCommit: { validateRepresentativeFirstNameKanji() }
-                                    )
-                                    .environment(\.colorScheme, colorScheme)
-                                    .padding(.horizontal, 24)
-                                    .padding(.bottom, 6)
-
-                                    FieldRowPair(
-                                        title: "代表者氏名（カナ）",
-                                        firstTitle: "セイ",
-                                        firstText: $merchantForm.representativeLastNameKana,
-                                        firstError: representativeLastNameKanaError,
-                                        firstOnCommit: { validateRepresentativeLastNameKana() },
-                                        secondTitle: "メイ",
-                                        secondText: $merchantForm.representativeFirstNameKana,
-                                        secondError: representativeFirstNameKanaError,
-                                        secondOnCommit: { validateRepresentativeFirstNameKana() }
-                                    )
-                                    .environment(\.colorScheme, colorScheme)
-                                    .padding(.horizontal, 24)
-                                    .padding(.bottom, 6)
-
-                                    FieldRow(
-                                        title: "学生番号（代表者）",
-                                        placeholder: "12345678",
-                                        text: $merchantForm.representativeStudentID,
-                                        error: representativeStudentIDError,
-                                        onCommit: { validateRepresentativeStudentID() },
-                                        keyboardType: .numberPad,
-                                        autocapitalization: .none
-                                    )
-                                    .environment(\.colorScheme, colorScheme)
-                                    .padding(.horizontal, 24)
                                 }
+                                .padding(.horizontal, 24)
 
+                                FieldRow(
+                                    title: "口座名義人",
+                                    placeholder: "口座名義人を入力",
+                                    text: $merchantForm.accountHolder,
+                                    error: accountHolderError,
+                                    onCommit: { validateAccountHolder() },
+                                    keyboardType: .default,
+                                    autocapitalization: .none
+                                )
+                                .environment(\.colorScheme, colorScheme)
+                                .padding(.horizontal, 24)
+                                .padding(.bottom, 6)
+
+                                Divider()
+                                    .frame(height: 1.8)
+                                    .background(colorScheme == .dark ? Color.white.opacity(0.10) : Color.gray.opacity(0.25))
+                                    .padding(.vertical, 6)
+                                    .padding(.horizontal, 24)
+
+                                FieldRowPair(
+                                    title: "代表者氏名（漢字）",
+                                    firstTitle: "姓",
+                                    firstText: $merchantForm.representativeLastNameKanji,
+                                    firstError: representativeLastNameKanjiError,
+                                    firstOnCommit: { validateRepresentativeLastNameKanji() },
+                                    secondTitle: "名",
+                                    secondText: $merchantForm.representativeFirstNameKanji,
+                                    secondError: representativeFirstNameKanjiError,
+                                    secondOnCommit: { validateRepresentativeFirstNameKanji() }
+                                )
+                                .environment(\.colorScheme, colorScheme)
+                                .padding(.horizontal, 24)
+                                .padding(.bottom, 6)
+
+                                FieldRowPair(
+                                    title: "代表者氏名（カナ）",
+                                    firstTitle: "セイ",
+                                    firstText: $merchantForm.representativeLastNameKana,
+                                    firstError: representativeLastNameKanaError,
+                                    firstOnCommit: { validateRepresentativeLastNameKana() },
+                                    secondTitle: "メイ",
+                                    secondText: $merchantForm.representativeFirstNameKana,
+                                    secondError: representativeFirstNameKanaError,
+                                    secondOnCommit: { validateRepresentativeFirstNameKana() }
+                                )
+                                .environment(\.colorScheme, colorScheme)
+                                .padding(.horizontal, 24)
+                                .padding(.bottom, 6)
+
+                                FieldRow(
+                                    title: "学生番号（代表者）",
+                                    placeholder: "12345678",
+                                    text: $merchantForm.representativeStudentID,
+                                    error: representativeStudentIDError,
+                                    onCommit: { validateRepresentativeStudentID() },
+                                    keyboardType: .numberPad,
+                                    autocapitalization: .none
+                                )
+                                .environment(\.colorScheme, colorScheme)
+                                .padding(.horizontal, 24)
                             }
 
                             Divider()
@@ -1083,7 +1023,17 @@ struct OnboardingView: View {
 
                             VStack(spacing: 6) {
                                 HStack(alignment: .center, spacing: 12) {
-                                    Checkbox(isChecked: $agreeTerms, label: "利用規約に同意します。")
+                                    Button(action: {
+                                        agreeTerms.toggle()
+                                    }) {
+                                        Image(systemName: agreeTerms ? "checkmark.square.fill" : "square")
+                                            .foregroundColor(agreeTerms ? Color.accentColor : Color.secondary)
+                                            .font(.title2)
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel(agreeTerms ? "利用規約に同意済みです" : "利用規約に同意していません")
+
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text("利用規約に同意します。")
                                             .font(.footnote)
@@ -1123,35 +1073,34 @@ struct OnboardingView: View {
 
                             Spacer(minLength: 4)
 
-                            // 明示的な全必須項目チェックをletにまとめる
-                            let consumerAllFieldsValid = lastNameKanjiError == nil &&
-                                firstNameKanjiError == nil &&
-                                lastNameKanaError == nil &&
-                                firstNameKanaError == nil &&
-                                birthDateError == nil &&
-                                studentIDError == nil &&
-                                nicknameNewError == nil &&
-                                phoneError == nil &&
-                                !consumerForm.faculty.isEmpty &&
-                                !consumerForm.department.isEmpty
-
-                            let merchantAllFieldsValid = storeNameError == nil &&
-                                representativeLastNameKanjiError == nil &&
-                                representativeFirstNameKanjiError == nil &&
-                                representativeLastNameKanaError == nil &&
-                                representativeFirstNameKanaError == nil &&
-                                representativeStudentIDError == nil &&
-                                phoneError == nil
-
                             Button(action: {
                                 registrationError = nil
-                                resendVerificationMessage = nil
                                 if userType == .consumer {
                                     consumerForm.facultyTouched = true
-                                    consumerForm.departmentTouched = true
                                 }
                                 validateAllInputs()
-                                if (userType == .consumer ? consumerAllFieldsValid : merchantAllFieldsValid) {
+                                if emailError == nil,
+                                   passwordError == nil,
+                                   passwordConfirmError == nil,
+                                   agreeTerms,
+                                   (userType == .consumer &&
+                                    lastNameKanjiError == nil &&
+                                    firstNameKanjiError == nil &&
+                                    lastNameKanaError == nil &&
+                                    firstNameKanaError == nil &&
+                                    birthDateError == nil &&
+                                    studentIDError == nil &&
+                                    nicknameNewError == nil &&
+                                    phoneError == nil &&
+                                    !consumerForm.faculty.isEmpty && !consumerForm.department.isEmpty) ||
+                                   (userType == .merchant &&
+                                    storeNameError == nil &&
+                                    representativeLastNameKanjiError == nil &&
+                                    representativeFirstNameKanjiError == nil &&
+                                    representativeLastNameKanaError == nil &&
+                                    representativeFirstNameKanaError == nil &&
+                                    representativeStudentIDError == nil &&
+                                    phoneError == nil) {
                                     Task {
                                         if Task.isCancelled { return }
                                         await registerUserAndSendVerification()
@@ -1167,17 +1116,61 @@ struct OnboardingView: View {
                                             .fontWeight(.semibold)
                                     }
                                 }
-                                .font(.headline)
-                                .foregroundColor(Color.white)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 54)
-                                .background(Color.accentColor)
-                                .clipShape(RoundedRectangle(cornerRadius: 16))
+                                .background(
+                                    emailError == nil &&
+                                    passwordError == nil &&
+                                    passwordConfirmError == nil &&
+                                    agreeTerms &&
+                                    ((userType == .consumer &&
+                                    lastNameKanjiError == nil &&
+                                    firstNameKanjiError == nil &&
+                                    lastNameKanaError == nil &&
+                                    firstNameKanaError == nil &&
+                                    birthDateError == nil &&
+                                    studentIDError == nil &&
+                                    nicknameNewError == nil &&
+                                    phoneError == nil &&
+                                    !consumerForm.faculty.isEmpty && !consumerForm.department.isEmpty) ||
+                                    (userType == .merchant &&
+                                    storeNameError == nil &&
+                                    representativeLastNameKanjiError == nil &&
+                                    representativeFirstNameKanjiError == nil &&
+                                    representativeLastNameKanaError == nil &&
+                                    representativeFirstNameKanaError == nil &&
+                                    representativeStudentIDError == nil &&
+                                    phoneError == nil))
+                                    ? Color.accentColor : Color.gray.opacity(0.5)
+                                )
+                                .foregroundColor(Color.white)
+                                .cornerRadius(16)
                                 .shadow(color: Color.black.opacity(0.15), radius: 8, x: 0, y: 4)
-                                // Changed horizontal padding from 32 to 24 for alignment consistency with input fields
                                 .padding(.horizontal, 24)
                             }
-                            // 修正: disabledとallowsHitTestingは削除し常にタップ可能に
+                            .disabled(isRegistering ||
+                                      !(emailError == nil &&
+                                      passwordError == nil &&
+                                      passwordConfirmError == nil &&
+                                      agreeTerms &&
+                                      ((userType == .consumer &&
+                                        lastNameKanjiError == nil &&
+                                        firstNameKanjiError == nil &&
+                                        lastNameKanaError == nil &&
+                                        firstNameKanaError == nil &&
+                                        birthDateError == nil &&
+                                        studentIDError == nil &&
+                                        nicknameNewError == nil &&
+                                        phoneError == nil &&
+                                        !consumerForm.faculty.isEmpty && !consumerForm.department.isEmpty) ||
+                                       (userType == .merchant &&
+                                        storeNameError == nil &&
+                                        representativeLastNameKanjiError == nil &&
+                                        representativeFirstNameKanjiError == nil &&
+                                        representativeLastNameKanaError == nil &&
+                                        representativeFirstNameKanaError == nil &&
+                                        representativeStudentIDError == nil &&
+                                        phoneError == nil))))
                         }
                     }
                 }
@@ -1210,12 +1203,21 @@ struct OnboardingView: View {
                     keyboardType: .emailAddress,
                     textContentType: .emailAddress,
                     autocapitalization: .none,
-                    error: nil,
+                    error: signInError == "サインインに失敗しました。メールアドレスとパスワードをご確認ください。" ? signInError : nil,
                     colorScheme: colorScheme
                 )
                 .padding(.bottom, 2)
             }
             .padding(.horizontal, 24)
+
+            if let signInError = signInError, signInError == "サインインに失敗しました。メールアドレスとパスワードをご確認ください。" {
+                Text(signInError)
+                    .font(.caption2)
+                    .foregroundColor(.red)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
 
             VStack(alignment: .leading, spacing: 12) {
                 Text("パスワード")
@@ -1231,7 +1233,7 @@ struct OnboardingView: View {
                         keyboardType: .default,
                         textContentType: .password,
                         autocapitalization: .none,
-                        error: nil,
+                        error: signInError == "サインインに失敗しました。メールアドレスとパスワードをご確認ください。" ? signInError : nil,
                         suffix: {
                             AnyView(
                                 Button(action: { showSignInPassword.toggle() }) {
@@ -1250,7 +1252,7 @@ struct OnboardingView: View {
                         placeholder: "パスワードを入力",
                         text: $signInPassword,
                         textContentType: .password,
-                        error: nil,
+                        error: signInError == "サインインに失敗しました。メールアドレスとパスワードをご確認ください。" ? signInError : nil,
                         suffix: {
                             AnyView(
                                 Button(action: { showSignInPassword.toggle() }) {
@@ -1268,19 +1270,7 @@ struct OnboardingView: View {
             }
             .padding(.horizontal, 24)
 
-            // エラーを入力フィールド下ではなくボタン直上に1つだけ表示し、エラーがない時も高さ揃える
-            if let signInError = signInError, !signInError.isEmpty {
-                Text(signInError)
-                    .font(.caption2)
-                    .foregroundColor(.red)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 6)
-                    .frame(maxWidth: .infinity, alignment: .center)
-            } else {
-                Spacer().frame(height: 21) // エラー未表示時も高さを維持
-            }
-
-            Spacer().frame(height: 20) // Added spacer to move sign-in button down
+            Spacer().frame(height: 24)
 
             Button(action: {
                 signInError = nil
@@ -1329,17 +1319,12 @@ struct OnboardingView: View {
         }
     }
 
-    /// All registration logic is now strictly Cloud Function-driven to match backend specification.
-    /// The client creates the user in Firebase Auth, then immediately calls the 'registerUser' Cloud Function
-    /// with a profile payload that matches backend validation and requirements.
-    /// No direct Firestore writes are done here.
     private func registerUserAndSendVerification() async {
         guard !isRegistering else { return }
         validateAllInputs()
         guard emailError == nil,
               passwordError == nil,
               passwordConfirmError == nil,
-              userIDError == nil,
               agreeTerms else {
             registrationError = "入力内容に誤りがあります。すべての項目を正しく入力し、利用規約に同意してください。"
             return
@@ -1383,69 +1368,60 @@ struct OnboardingView: View {
             if Task.isCancelled { return }
             let user = authResult.user
 
+            let db = Firestore.firestore()
+
             if userType == .consumer {
                 guard let birthDate = assembledBirthDate() else {
                     isRegistering = false
-                    registrationError = "生年月日が正しくありません。正しい日付を選択してください。"
+                    registrationError = "生年月日が正しくありません。"
                     return
                 }
 
-                let fullPhoneNumber = "\(countryCodes.indices.contains(consumerForm.countryCodeIndex) ? countryCodes[consumerForm.countryCodeIndex].code : "+81")\(strippedPhoneNumber(consumerForm.phoneNumber))"
+                let phoneNumberFull = "\(countryCodes.indices.contains(consumerForm.countryCodeIndex) ? countryCodes[consumerForm.countryCodeIndex].code : "+81")\(strippedPhoneNumber(consumerForm.phoneNumber))"
 
-                // Prepare consumer profile with only non-empty optional fields (avoid optionals in payload)
-                var consumerProfile: [String: Any] = [
+                let userData: [String: Any] = [
                     "uid": user.uid,
                     "email": consumerForm.email,
-                    "userID": consumerForm.userID,
                     "nickname": consumerForm.nicknameNew,
-                    "birthDate": formattedISODate(birthDate),
+                    "lastNameKanji": consumerForm.lastNameKanji,
+                    "firstNameKanji": consumerForm.firstNameKanji,
+                    "lastNameKana": consumerForm.lastNameKana,
+                    "firstNameKana": consumerForm.firstNameKana,
+                    "birthDate": Timestamp(date: birthDate),
                     "studentID": consumerForm.studentID,
-                    "phoneNumber": fullPhoneNumber
+                    "faculty": consumerForm.faculty,
+                    "department": consumerForm.department,
+                    "phoneNumber": phoneNumberFull,
+                    "createdAt": Timestamp(date: Date()),
+                    "userType": "consumer"
                 ]
-                if !consumerForm.lastNameKanji.isEmpty { consumerProfile["lastNameKanji"] = consumerForm.lastNameKanji }
-                if !consumerForm.firstNameKanji.isEmpty { consumerProfile["firstNameKanji"] = consumerForm.firstNameKanji }
-                if !consumerForm.lastNameKana.isEmpty { consumerProfile["lastNameKana"] = consumerForm.lastNameKana }
-                if !consumerForm.firstNameKana.isEmpty { consumerProfile["firstNameKana"] = consumerForm.firstNameKana }
-                if !consumerForm.faculty.isEmpty { consumerProfile["faculty"] = consumerForm.faculty }
-                if !consumerForm.department.isEmpty { consumerProfile["department"] = consumerForm.department }
 
-                let userTypeString = "consumer"
-
-                let result = try await Functions.functions(region: "asia-northeast1").httpsCallable("registerUser").call([
-                    "userType": userTypeString,
-                    "profile": consumerProfile
-                ])
-                _ = result.data
+                try await db.collection("users").document(user.uid).setData(userData)
                 if Task.isCancelled { return }
 
             } else if userType == .merchant {
-                let fullPhoneNumberM = "\(countryCodes.indices.contains(merchantForm.countryCodeIndex) ? countryCodes[merchantForm.countryCodeIndex].code : "+81")\(strippedPhoneNumber(merchantForm.phoneNumber))"
+                let phoneNumberFull = "\(countryCodes.indices.contains(merchantForm.countryCodeIndex) ? countryCodes[merchantForm.countryCodeIndex].code : "+81")\(strippedPhoneNumber(merchantForm.phoneNumber))"
 
-                var merchantProfile: [String: Any] = [
+                let userData: [String: Any] = [
                     "uid": user.uid,
                     "email": merchantForm.email,
-                    "userID": merchantForm.userID,
-                    "phoneNumber": fullPhoneNumberM
+                    "storeName": merchantForm.storeName,
+                    "bankName": merchantForm.bankName,
+                    "branchName": merchantForm.branchName,
+                    "accountType": merchantForm.bankAccountType.rawValue,
+                    "accountNumber": merchantForm.accountNumber,
+                    "accountHolder": merchantForm.accountHolder,
+                    "representativeLastNameKanji": merchantForm.representativeLastNameKanji,
+                    "representativeFirstNameKanji": merchantForm.representativeFirstNameKanji,
+                    "representativeLastNameKana": merchantForm.representativeLastNameKana,
+                    "representativeFirstNameKana": merchantForm.representativeFirstNameKana,
+                    "representativeStudentID": merchantForm.representativeStudentID,
+                    "phoneNumber": phoneNumberFull,
+                    "createdAt": Timestamp(date: Date()),
+                    "userType": "merchant"
                 ]
-                if !merchantForm.storeName.isEmpty { merchantProfile["storeName"] = merchantForm.storeName }
-                if !merchantForm.bankName.isEmpty { merchantProfile["bankName"] = merchantForm.bankName }
-                if !merchantForm.branchName.isEmpty { merchantProfile["branchName"] = merchantForm.branchName }
-                if !merchantForm.bankAccountType.isEmpty { merchantProfile["bankAccountType"] = merchantForm.bankAccountType }
-                if !merchantForm.accountNumber.isEmpty { merchantProfile["accountNumber"] = merchantForm.accountNumber }
-                if !merchantForm.accountHolder.isEmpty { merchantProfile["accountHolder"] = merchantForm.accountHolder }
-                if !merchantForm.representativeLastNameKanji.isEmpty { merchantProfile["representativeLastNameKanji"] = merchantForm.representativeLastNameKanji }
-                if !merchantForm.representativeFirstNameKanji.isEmpty { merchantProfile["representativeFirstNameKanji"] = merchantForm.representativeFirstNameKanji }
-                if !merchantForm.representativeLastNameKana.isEmpty { merchantProfile["representativeLastNameKana"] = merchantForm.representativeLastNameKana }
-                if !merchantForm.representativeFirstNameKana.isEmpty { merchantProfile["representativeFirstNameKana"] = merchantForm.representativeFirstNameKana }
-                if !merchantForm.representativeStudentID.isEmpty { merchantProfile["representativeStudentID"] = merchantForm.representativeStudentID }
 
-                let userTypeString = "merchant"
-
-                let result = try await Functions.functions(region: "asia-northeast1").httpsCallable("registerUser").call([
-                    "userType": userTypeString,
-                    "profile": merchantProfile
-                ])
-                _ = result.data
+                try await db.collection("users").document(user.uid).setData(userData)
                 if Task.isCancelled { return }
             }
 
@@ -1454,33 +1430,18 @@ struct OnboardingView: View {
             isEmailVerificationSent = true
             isEmailVerified = false
 
-            // --- ここでオンボーディング完了フラグをセット ---
-            UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
-            // 新規登録完了時にオンボーディングを終了状態にする
-
             NotificationCenter.default.post(name: Notification.Name("UserDidSignIn"), object: nil)
 
             isRegistering = false
 
-        } catch let error as NSError {
+        } catch {
             isRegistering = false
-            let message = error.localizedDescription
-            registrationError = message
-        }
-    }
-    
-    private func resendEmailVerification() {
-        guard let user = Auth.auth().currentUser else {
-            resendVerificationMessage = "認証メールの再送に失敗しました。再度お試しください。"
-            return
-        }
-        user.sendEmailVerification { error in
-            DispatchQueue.main.async {
-                if let error = error {
-                    resendVerificationMessage = "認証メールの再送に失敗しました。時間を置いて再度お試しください。エラー: \(error.localizedDescription)"
-                } else {
-                    resendVerificationMessage = "認証メールを再送しました。メールをご確認ください。"
-                }
+            if let errCode = (error as NSError?)?.code {
+                registrationError = (errCode == AuthErrorCode.emailAlreadyInUse.rawValue) ?
+                    "このメールアドレスは既に登録されています。" :
+                    "登録処理中に問題が発生しました。時間をおいて再度お試しください。"
+            } else {
+                registrationError = "登録処理中に問題が発生しました。時間をおいて再度お試しください。"
             }
         }
     }
@@ -1489,7 +1450,6 @@ struct OnboardingView: View {
         validateEmail()
         validatePassword()
         validatePasswordConfirm()
-        validateUserID()
 
         if !agreeTerms {
             registrationError = "利用規約に同意してください。"
@@ -1509,7 +1469,7 @@ struct OnboardingView: View {
 
             if consumerForm.facultyTouched && consumerForm.faculty.isEmpty {
                 registrationError = "学部を選択してください。"
-            } else if consumerForm.departmentTouched && consumerForm.department.isEmpty {
+            } else if consumerForm.facultyTouched && !consumerForm.faculty.isEmpty && consumerForm.department.isEmpty {
                 registrationError = "学科を選択してください。"
             }
         } else if userType == .merchant {
@@ -1520,24 +1480,6 @@ struct OnboardingView: View {
             validateRepresentativeFirstNameKana()
             validateRepresentativeStudentID()
             validatePhoneNumber()
-        }
-    }
-
-    private func validateUserID() {
-        let userID = userType == .consumer ? consumerForm.userID : merchantForm.userID
-        let forbiddenIDs: Set<String> = [
-            "admin", "root", "system", "support", "test", "user", "staff", "null", "none", "me", "self", "guest"
-        ]
-        if userID.isEmpty {
-            userIDError = "※ ユーザーIDを入力してください。"
-        } else if userID.count < 6 || userID.count > 20 {
-            userIDError = "※ ユーザーIDは6〜20文字の半角英数字で入力してください。"
-        } else if userID.range(of: "^[A-Za-z0-9]+$", options: .regularExpression) == nil {
-            userIDError = "※ ユーザーIDは6〜20文字の半角英数字で入力してください。"
-        } else if forbiddenIDs.contains(userID.lowercased()) {
-            userIDError = "※ 使用できない単語が含まれています。別のIDを選択してください。"
-        } else {
-            userIDError = nil
         }
     }
 
@@ -1554,7 +1496,7 @@ struct OnboardingView: View {
 
     private func validatePassword() {
         let password = userType == .consumer ? consumerForm.password : merchantForm.password
-        passwordError = password.count < 8 ? "※ パスワードは8文字以上で入力してください。" : nil
+        passwordError = password.count < 6 ? "※ パスワードは6文字以上で入力してください。" : nil
     }
 
     private func validatePasswordConfirm() {
@@ -1587,7 +1529,7 @@ struct OnboardingView: View {
         if consumerForm.birthYear == Strings.birthYearPlaceholder || consumerForm.birthMonth == Strings.birthMonthPlaceholder || consumerForm.birthDay == Strings.birthDayPlaceholder {
             birthDateError = nil
         } else if let date = assembledBirthDate() {
-            birthDateError = isValidBirthDate(date) ? nil : "※ 青学ペイは18歳以上の方のみご利用いただけます。"
+            birthDateError = isValidBirthDate(date) ? nil : "※ 18歳以上の有効な生年月日を入力してください。"
         } else {
             birthDateError = "※ 有効な日付を入力してください。"
         }
@@ -1688,7 +1630,7 @@ struct OnboardingView: View {
             if isEmailVerified {
                 dismiss()
             } else {
-                registrationError = "メール認証が完了していません。メールのリンクをご確認ください。"
+                registrationError = "メール認証が完了していません。メールのリンクを確認してください。"
             }
         }
     }
@@ -1699,42 +1641,17 @@ struct OnboardingView: View {
         signInError = nil
 
         do {
-            let authResult = try await Auth.auth().signIn(withEmail: signInEmail, password: signInPassword)
+            try await Auth.auth().signIn(withEmail: signInEmail, password: signInPassword)
             if Task.isCancelled { return }
-            // Firestoreからユーザーデータ取得(例: AppUser初期化)
-            do {
-                let db = Firestore.firestore()
-                let userDoc = try await db.collection("users").document(authResult.user.uid).getDocument()
-                guard let data = userDoc.data() else {
-                    throw NSError(domain: "", code: -1, userInfo: [NSLocalizedDescriptionKey: "ユーザーデータが見つかりません"])
-                }
-                // ここでAppUserの初期化を想定し、必須項目が欠落していればエラーとする例
-                guard let userID = data["userID"] as? String, !userID.isEmpty else {
-                    throw NSError(domain: "AppUserError", code: 1001, userInfo: [NSLocalizedDescriptionKey: "必須フィールド欠落"])
-                }
-                // 他のAppUser初期化チェックも必要に応じて実施可能
-
-            } catch {
-                signInError = "サインインできません。メールアドレスとパスワードを再度ご確認ください。"
-                isSigningIn = false
-                return
-            }
-
             isSigningIn = false
 
-            // --- サインイン後にオンボーディング完了フラグをセット ---
-            UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
-            // サインイン完了時にオンボーディングを終了状態にする
-
             NotificationCenter.default.post(name: Notification.Name("UserDidSignIn"), object: nil)
-            
-            // navigationPath.removeLast() は削除して状態管理側で閉じるようにする
 
+            navigationPath.removeLast()
         } catch {
             if Task.isCancelled { return }
             isSigningIn = false
-            let message = error.localizedDescription
-            signInError = message
+            signInError = "サインインに失敗しました。メールアドレスとパスワードをご確認ください。"
         }
     }
 
@@ -1766,20 +1683,6 @@ struct OnboardingView: View {
         components.month = m
         components.day = d
         return Calendar.current.date(from: components)
-    }
-    
-    private func formattedISODate(_ date: Date) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withDashSeparatorInDate]
-        return formatter.string(from: date)
-    }
-    
-    // (3) assembledBirthDateISO() 追加: "yyyy-MM-dd"形式で返す
-    private func assembledBirthDateISO() -> String? {
-        guard let date = assembledBirthDate() else { return nil }
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.string(from: date)
     }
 
     private func strippedPhoneNumber(_ phone: String) -> String {
@@ -1813,8 +1716,6 @@ struct OnboardingView: View {
     @State private var representativeLastNameKanaError: String? = nil
     @State private var representativeFirstNameKanaError: String? = nil
     @State private var representativeStudentIDError: String? = nil
-
-    @State private var userIDError: String? = nil
 }
 
 // MARK: - Constants & Extensions
@@ -1836,36 +1737,25 @@ private extension OnboardingView {
     static let monthRange: [String] = [Strings.birthMonthPlaceholder] + (1...12).map(String.init)
 
     static let dayRange: [String] = [Strings.birthDayPlaceholder] + (1...31).map(String.init)
+
+    static let facultyList: [String] = [
+        "文学部",
+        "教育人間科学部",
+        "経済学部",
+        "法学部",
+        "経営学部",
+        "国際政治経済学部",
+        "総合文化政策学部",
+        "理工学部",
+        "社会情報学部",
+        "地球社会共生学部",
+        "コミュニティ人間科学部"
+    ]
 }
 
 // The rest of the code (PasswordResetSheetView, refinedTextFieldApple, refinedSecureFieldApple, FieldRow, FieldRowPair) remains unchanged.
 
-// MARK: - Checkbox View Added
-
-struct Checkbox: View {
-    @Binding var isChecked: Bool
-    var label: String
-
-    var body: some View {
-        Button(action: { isChecked.toggle() }) {
-            HStack(spacing: 8) {
-                Image(systemName: isChecked ? "checkmark.square.fill" : "square")
-                    .resizable()
-                    .renderingMode(.template)
-                    .foregroundColor(isChecked ? Color.accentColor : Color.secondary)
-                    .frame(width: 24, height: 24)
-                    .accessibilityLabel(isChecked ? "チェック済み" : "未チェック")
-                Text(label)
-                    .foregroundColor(.primary)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityValue(isChecked ? "オン" : "オフ")
-        .accessibilityLabel(label)
-    }
-}
+// MARK: - Minimal Input Field and Sheet Stubs for Onboarding
 
 struct FieldRow: View {
     var title: String = ""
@@ -1883,7 +1773,7 @@ struct FieldRow: View {
     @Environment(\.colorScheme) private var envColorScheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(.callout)
                 .fontWeight(.bold)
@@ -1956,55 +1846,38 @@ struct FieldRowPair: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if !title.isEmpty {
-                Text(title)
-                    .font(.callout)
-                    .fontWeight(.bold)
-                    .foregroundColor(.secondary)
-                    .textCase(.uppercase)
-                    .padding(.leading, 4)
-                    .padding(.bottom, 6)
-            }
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title)
+                .font(.callout)
+                .fontWeight(.bold)
+                .foregroundColor(.secondary)
+                .textCase(.uppercase)
+                .padding(.leading, 4)
+                .padding(.bottom, 6)
 
             HStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 12) {
                     refinedTextField(
                         placeholder: firstTitle,
                         text: $firstText,
-                        error: nil,
+                        error: firstError,
                         colorScheme: colorScheme
                     )
                     .onSubmit {
                         firstOnCommit?()
                     }
                 }
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 12) {
                     refinedTextField(
                         placeholder: secondTitle,
                         text: $secondText,
-                        error: nil,
+                        error: secondError,
                         colorScheme: colorScheme
                     )
                     .onSubmit {
                         secondOnCommit?()
                     }
                 }
-            }
-            if let firstError = firstError {
-                Text(firstError)
-                    .font(.caption2)
-                    .foregroundColor(.red)
-                    .padding(.top, 2)
-                    .padding(.leading, 4)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if let secondError = secondError {
-                Text(secondError)
-                    .font(.caption2)
-                    .foregroundColor(.red)
-                    .padding(.top, 2)
-                    .padding(.leading, 4)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -2026,7 +1899,7 @@ func refinedTextField(
     let backgroundColor = colorScheme == .light ? Color.white : Color(.secondarySystemBackground)
     let strokeColor: Color = error != nil ? .red : (colorScheme == .dark ? Color.white.opacity(0.3) : Color.gray.opacity(0.35))
 
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: 12) {
         ZStack(alignment: .trailing) {
             TextField(placeholder, text: text)
                 .keyboardType(keyboardType)
@@ -2055,15 +1928,20 @@ func refinedTextField(
                 .font(.caption2)
                 .foregroundColor(Color.secondary)
                 .padding(.leading, 4)
+                .padding(.top, 2)
+        } else {
+            EmptyView()
         }
         if let error = error {
             Text(error)
                 .font(.caption2)
                 .foregroundColor(.red)
                 .padding(.leading, 4)
+                .padding(.top, 2)
+        } else {
+            EmptyView()
         }
     }
-    .fixedSize(horizontal: false, vertical: true)
 }
 
 @ViewBuilder
@@ -2079,7 +1957,7 @@ func refinedSecureField(
     let backgroundColor = colorScheme == .light ? Color.white : Color(.secondarySystemBackground)
     let strokeColor: Color = error != nil ? .red : (colorScheme == .dark ? Color.white.opacity(0.3) : Color.gray.opacity(0.35))
 
-    VStack(alignment: .leading, spacing: 6) {
+    VStack(alignment: .leading, spacing: 12) {
         ZStack(alignment: .trailing) {
             SecureField(placeholder, text: text)
                 .textContentType(textContentType)
@@ -2106,9 +1984,11 @@ func refinedSecureField(
                 .font(.caption2)
                 .foregroundColor(.red)
                 .padding(.leading, 4)
+                .padding(.top, 2)
+        } else {
+            EmptyView()
         }
     }
-    .fixedSize(horizontal: false, vertical: true)
 }
 
 struct PasswordResetSheetView: View {

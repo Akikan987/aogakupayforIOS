@@ -1,17 +1,70 @@
 import SwiftUI
+import GoogleMobileAds
+
+struct BannerAdView: UIViewControllerRepresentable {
+    let adUnitID: String
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(self)
+    }
+
+    func makeUIViewController(context: Context) -> UIViewController {
+        let vc = UIViewController()
+        let banner = BannerView(adSize: currentOrientationAnchoredAdaptiveBanner(width: UIScreen.main.bounds.width))
+        banner.adUnitID = adUnitID
+        banner.rootViewController = vc
+        banner.delegate = context.coordinator
+        banner.load(Request())
+        banner.translatesAutoresizingMaskIntoConstraints = false
+        vc.view.addSubview(banner)
+        NSLayoutConstraint.activate([
+            banner.bottomAnchor.constraint(equalTo: vc.view.safeAreaLayoutGuide.bottomAnchor),
+            banner.centerXAnchor.constraint(equalTo: vc.view.centerXAnchor)
+        ])
+        return vc
+    }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
+        if let banner = uiViewController.view.subviews.first(where: { $0 is BannerView }) as? BannerView {
+            let adSize = currentOrientationAnchoredAdaptiveBanner(width: UIScreen.main.bounds.width)
+            banner.adSize = adSize
+            banner.load(Request())
+        }
+    }
+
+    class Coordinator: NSObject, BannerViewDelegate {
+        var parent: BannerAdView
+        init(_ parent: BannerAdView) { self.parent = parent }
+        func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+            print("✅ banner loaded")
+        }
+        func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
+            print("❌ banner error: \(error.localizedDescription)")
+        }
+    }
+}
+
+//
+//  TransactionSuccessView.swift
+//  pit
+//
+//  Created by うーたん on 2025/03/14.
+//
+
+import SwiftUI
 import AudioToolbox
 import CoreGraphics
+import UIKit
+import QuartzCore
 
 struct TransactionSuccessView: View {
     let amount: Double
     let recipient: String
-    let transactionId: String?
-    let note: String?
     let soundID: SystemSoundID = 1001
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) var colorScheme
     @Binding var navigateToRoot: Bool
-    @AppStorage("selectedSendSound") private var selectedSendSound: String = "チャリーン"
+    @AppStorage("isPremiumUser") private var isPremiumUser: Bool = false
     @State private var isDismissing: Bool = false
 
     var body: some View {
@@ -28,41 +81,10 @@ struct TransactionSuccessView: View {
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
-            Text("\(recipient) に \(formattedAmountString) を支払いました")
+            Text("\(recipient) に \(formattedAmountString) 送金しました")
                 .font(.title3)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
-
-            VStack(spacing: 6) {
-                if let note, !note.isEmpty {
-                    HStack(alignment: .top) {
-                        Text("メモ:")
-                            .font(.subheadline).bold()
-                        Text(note)
-                            .font(.subheadline)
-                            .multilineTextAlignment(.leading)
-                        Spacer()
-                    }
-                }
-                if let transactionId, !transactionId.isEmpty {
-                    HStack(alignment: .top) {
-                        Text("取引ID:")
-                            .font(.caption).bold()
-                        Text(transactionId)
-                            .font(.caption).monospaced()
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                        Spacer()
-                        Button(action: { UIPasteboard.general.string = transactionId }) {
-                            Image(systemName: "doc.on.doc")
-                                .font(.caption)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("取引IDをコピー")
-                    }
-                }
-            }
-            .padding(.horizontal)
 
             Button(action: {
                 guard !isDismissing else { return }
@@ -81,11 +103,16 @@ struct TransactionSuccessView: View {
             .accessibilityLabel(Text("ホームに戻る"))
             .disabled(isDismissing)
             .padding(.horizontal, 40)
+
+            if !isPremiumUser {
+                BannerAdView(adUnitID: "ca-app-pub-3940256099942544/2934735716")
+                    .frame(height: currentOrientationAnchoredAdaptiveBanner(width: UIScreen.main.bounds.width).size.height)
+            }
         }
         .padding()
         .navigationBarBackButtonHidden(true)
         .onAppear {
-            let soundName = selectedSendSound
+            let soundName = UserDefaults.standard.string(forKey: "selectedSendSound") ?? "チャリーン"
             let soundMap: [String: SystemSoundID] = [
                 "チャリーン": SystemSoundID(1001),
                 "コイン": SystemSoundID(1002),
@@ -115,12 +142,11 @@ struct TransactionSuccessView_Previews: PreviewProvider {
 
     static var previews: some View {
         Group {
-            TransactionSuccessView(amount: 1234, recipient: "テストユーザー", transactionId: "TX-123", note: "ありがとう！", navigateToRoot: $navigateToRoot)
+            TransactionSuccessView(amount: 1234, recipient: "テストユーザー", navigateToRoot: $navigateToRoot)
                 .preferredColorScheme(.light)
-            TransactionSuccessView(amount: 1234, recipient: "テストユーザー", transactionId: "TX-123", note: "ありがとう！", navigateToRoot: $navigateToRoot)
+            TransactionSuccessView(amount: 1234, recipient: "テストユーザー", navigateToRoot: $navigateToRoot)
                 .preferredColorScheme(.dark)
         }
     }
 }
 #endif
-

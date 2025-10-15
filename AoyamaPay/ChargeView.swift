@@ -1,7 +1,6 @@
 import SwiftUI
 import FirebaseAuth
 import FirebaseFirestore
-import FirebaseFunctions
 
 struct ChargeView: View {
     // Charge limits
@@ -20,14 +19,7 @@ struct ChargeView: View {
     @State private var isProcessing: Bool = false
     @State private var showChargeMethodSelection = false
     @State private var showCashQRCode = false
-    @State private var stopUserObservation: (() -> Void)? = nil
-
-    private var canProceedToNext: Bool {
-        guard let amount = Double(chargeAmount), amount > 0, !isProcessing else { return false }
-        if amount > freeUserChargeLimit { return false }
-        if let bal = balance, bal + amount > totalBalanceLimit { return false }
-        return true
-    }
+    @State private var showPrepaidCodeCharge = false
 
     init(isPresented: Binding<Bool>) {
         self._isPresented = isPresented
@@ -38,21 +30,15 @@ struct ChargeView: View {
             ChargeMainView
                 .navigationTitle("チャージ")
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("キャンセル") {
-                            stopDeleting()
-                            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                            isPresented = false
-                        }
-                    }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("次へ") {
-                            showChargeMethodSelection = true
-                        }
-                        .disabled(!canProceedToNext)
-                    }
+                .navigationBarItems(leading: Button("キャンセル") {
+                    stopDeleting()
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    isPresented = false
+                }, trailing: Button("次へ") {
+                    showChargeMethodSelection = true
                 }
+                .disabled(chargeAmount.isEmpty || Double(chargeAmount) == 0 || isProcessing)
+                .opacity((chargeAmount.isEmpty || Double(chargeAmount) == 0 || isProcessing) ? 0.5 : 1.0))
                 .presentationDetents([.large])
                 .presentationDragIndicator(.hidden)
                 .alert(isPresented: $showError) {
@@ -60,11 +46,6 @@ struct ChargeView: View {
                 }
                 .onAppear {
                     fetchUserData()
-                    startObservingUser()
-                }
-                .onDisappear {
-                    stopUserObservation?()
-                    stopUserObservation = nil
                 }
                 .navigationDestination(isPresented: $showChargeMethodSelection) {
                     ChargeMethodSelectionView(
@@ -74,11 +55,22 @@ struct ChargeView: View {
                         },
                         onSelectCash: {
                             showCashQRCode = true
+                        },
+                        onSelectPrepaid: {
+                            showPrepaidCodeCharge = true
                         }
                     )
                 }
                 .navigationDestination(isPresented: $showCashQRCode) {
                     CashQRCodeView()
+                }
+                .navigationDestination(isPresented: $showPrepaidCodeCharge) {
+                    PrepaidCodeChargeView { successAmount in
+                        // On success, show success screen and dismiss prepaid code view
+                        showPrepaidCodeCharge = false
+                        chargeAmount = String(successAmount)
+                        showSuccessScreen = true
+                    }
                 }
                 .fullScreenCover(isPresented: $showSuccessScreen) {
                     ChargeSuccessView(amount: formattedAmount(chargeAmount), isPresented: $isPresented)
@@ -87,7 +79,7 @@ struct ChargeView: View {
     }
 
     private var ChargeMainView: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 20) {
             headerView
             (
               Text("¥")
@@ -96,35 +88,16 @@ struct ChargeView: View {
                 .font(.system(size: 50, weight: .bold))
             )
             .padding([.top, .bottom], 5)
-            
-            VStack(spacing: 0) {
-                if let balance = balance {
-                    Text("新しい残高 ¥\(formattedAmount(String(Int(balance) + (Int(chargeAmount) ?? 0))))")
-                        .foregroundColor(.gray)
-                        .font(.title3)
-                } else {
-                    Text("新しい残高 ¥-")
-                        .foregroundColor(.gray)
-                        .font(.title3)
-                }
-                
-                if let amount = Double(chargeAmount), amount > 0 {
-                    if amount > freeUserChargeLimit {
-                        Text("1回のチャージ上限は¥\(formattedAmount(String(Int(freeUserChargeLimit))))です。")
-                            .foregroundColor(.red)
-                            .font(.footnote)
-                            .padding(.top, 4)
-                    } else if let bal = balance, bal + amount > totalBalanceLimit {
-                        Text("残高は¥\(formattedAmount(String(Int(totalBalanceLimit))))以内にしてください。")
-                            .foregroundColor(.red)
-                            .font(.footnote)
-                            .padding(.top, 4)
-                    }
-                }
+            if let balance = balance {
+                Text("新しい残高 ¥\(formattedAmount(String(Int(balance) + (Int(chargeAmount) ?? 0))))")
+                    .foregroundColor(.gray)
+                    .font(.title3)
+            } else {
+                Text("新しい残高 ¥-")
+                    .foregroundColor(.gray)
+                    .font(.title3)
             }
-            
             Spacer()
-            
             if isProcessing {
                 ProgressView()
                     .scaleEffect(1.5)
@@ -139,11 +112,10 @@ struct ChargeView: View {
                     createKeyboardButton(for: key)
                 }
             }
-            .padding(.top, 12)
-            .padding(.bottom, 24)
+            .padding(.top, 20)
+            .padding(.bottom, 30)
         }
-        .padding(.top, 12)
-        .padding(.horizontal)
+        .padding(.top, 20)
     }
 
     private var headerView: some View {
@@ -208,47 +180,73 @@ struct ChargeView: View {
             balance = nil
             return
         }
-        Task {
-            do {
-                let userRepo = UserRepository()
-                let user = try await userRepo.fetchUser(uid: uid)
-                await MainActor.run {
-                    self.nickname = user?.nickname
-                    if let bal = user?.balance {
-                        self.balance = Double(bal)
-                    } else {
-                        self.balance = 0
-                    }
-                }
-            } catch {
-                await MainActor.run {
-                    self.nickname = nil
-                    self.balance = nil
-                }
-            }
-        }
-    }
-
-    private func startObservingUser() {
-        guard let uid = Auth.auth().currentUser?.uid else {
-            return
-        }
-        let repo = UserRepository()
-        stopUserObservation = repo.observeUser(uid: uid) { user in
-            Task { @MainActor in
-                self.nickname = user?.nickname
-                if let bal = user?.balance {
-                    self.balance = Double(bal)
+        let db = Firestore.firestore()
+        let userRef = db.collection("users").document(uid)
+        userRef.getDocument { document, error in
+            if let document = document, document.exists {
+                let data = document.data()
+                nickname = data?["nickname"] as? String
+                if let bal = data?["balance"] as? Double {
+                    balance = bal
                 } else {
-                    self.balance = 0
+                    balance = 0
                 }
+            } else {
+                nickname = nil
+                balance = nil
             }
         }
     }
 
     func processCharge() {
-        // Client-side direct charge is not supported for security. Use supported methods instead.
-        showError(with: "このチャージ方法は現在サポートされていません。プリペイドコードまたは現金チャージをご利用ください。")
+        guard let amount = Double(chargeAmount), amount > 0 else {
+            showError(with: "無効なチャージ金額です。")
+            return
+        }
+        guard let uid = Auth.auth().currentUser?.uid else {
+            showError(with: "ログイン状態を確認してください。再度ログインしてください。")
+            return
+        }
+        isProcessing = true
+        isDeleting = false
+        self.showError = false
+
+        let db = Firestore.firestore()
+        let userRef = db.collection("users").document(uid)
+        let txnRef = userRef.collection("transactions").document()
+        let now = ISO8601DateFormatter().string(from: Date())
+        let transactionData: [String: Any] = [
+            "title": "チャージ",
+            "subtitle": "残高チャージ",
+            "amount": "+\(Int(amount))",
+            "date": now,
+            "note": NSNull()
+        ]
+
+        db.runTransaction({ (txn, errorPtr) -> Any? in
+            guard let userDoc = try? txn.getDocument(userRef), let beforeBalance = userDoc.data()? ["balance"] as? Double else {
+                errorPtr?.pointee = NSError(domain: "ChargeView", code: 1, userInfo: [NSLocalizedDescriptionKey: "ユーザー情報取得エラー"])
+                return nil
+            }
+            if beforeBalance + amount > totalBalanceLimit {
+                errorPtr?.pointee = NSError(domain: "ChargeView", code: 2, userInfo: [NSLocalizedDescriptionKey: "残高は10万円以内にしてください"])
+                return nil
+            }
+            txn.updateData(["balance": FieldValue.increment(amount)], forDocument: userRef)
+            txn.setData(transactionData, forDocument: txnRef)
+            return nil
+        }) { (_, error) in
+            DispatchQueue.main.async {
+                self.isProcessing = false
+                if let error = error {
+                    self.showError(with: error.localizedDescription)
+                } else {
+                    self.fetchUserData()
+                    self.showSuccessScreen = true
+                    self.chargeAmount = ""
+                }
+            }
+        }
     }
 
     private func showError(with message: String) {
@@ -289,6 +287,7 @@ struct ChargeMethodSelectionView: View {
     let chargeAmount: String
     let onPerformCharge: () -> Void
     let onSelectCash: () -> Void
+    let onSelectPrepaid: () -> Void
 
     var body: some View {
         VStack(alignment: .center, spacing: 32) {
@@ -315,6 +314,26 @@ struct ChargeMethodSelectionView: View {
                     .padding()
                     .frame(height: 90)
                     .background(Color.blue)
+                    .cornerRadius(20)
+                    .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
+                }
+                .buttonStyle(PlainButtonStyle())
+
+                Button(action: { onSelectPrepaid() }) {
+                    HStack(spacing: 16) {
+                        Image(systemName: "giftcard")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 40, height: 40)
+                            .foregroundColor(.white)
+                        Text("プリペイドコード")
+                            .foregroundColor(.white)
+                            .font(.headline)
+                        Spacer()
+                    }
+                    .padding()
+                    .frame(height: 90)
+                    .background(Color.green)
                     .cornerRadius(20)
                     .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
                 }
@@ -419,25 +438,126 @@ struct CashQRCodeView: View {
     }
 }
 
-// ====== ダミーエラー変換 ======
-struct ErrorMapper {
-    static func userMessage(from error: Error) -> String {
-        return error.localizedDescription
-    }
-}
+struct PrepaidCodeChargeView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var code: String = ""
+    @State private var isProcessing = false
+    @State private var showError = false
+    @State private var errorMessage = ""
+    @State private var showSuccess = false
+    let onSuccess: (Int) -> Void
 
-// ====== ダミーユーザーリポジトリ ======
-struct UserRepository {
-    func fetchUser(uid: String) async throws -> UserModel? {
-        return UserModel(nickname: "ゲスト", balance: 0)
-    }
-    func observeUser(uid: String, handler: @escaping (UserModel?) -> Void) -> (() -> Void) {
-        handler(UserModel(nickname: "ゲスト", balance: 0))
-        return {}
-    }
-}
+    var body: some View {
+        VStack(spacing: 40) {
+            Text("プリペイドコードを入力")
+                .font(.largeTitle)
+                .fontWeight(.bold)
+                .padding(.top, 40)
 
-struct UserModel {
-    var nickname: String?
-    var balance: Int?
+            TextField("16桁英数字コード", text: $code)
+                .textInputAutocapitalization(.characters)
+                .disableAutocorrection(true)
+                .padding()
+                .background(Color(.secondarySystemBackground))
+                .cornerRadius(12)
+                .multilineTextAlignment(.center)
+                .font(.title2.monospacedDigit())
+                .frame(width: 280)
+
+            Button(action: { performPrepaidCharge() }) {
+                if isProcessing {
+                    ProgressView()
+                } else {
+                    Text("チャージ")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(code.count == 16 ? Color.blue : Color.gray.opacity(0.3))
+                        .foregroundColor(.white)
+                        .cornerRadius(12)
+                }
+            }
+            .disabled(isProcessing || code.count != 16)
+            .frame(width: 220)
+            Spacer()
+        }
+        .alert(isPresented: $showError) {
+            Alert(title: Text("プリペイドコードエラー"), message: Text(errorMessage), dismissButton: .default(Text("OK")))
+        }
+    }
+    
+    func performPrepaidCharge() {
+        guard !code.isEmpty else { return }
+        isProcessing = true
+        
+        let db = Firestore.firestore()
+        let codeRef = db.collection("prepaidCodes").document(code)
+        
+        codeRef.getDocument { snapshot, error in
+            DispatchQueue.main.async {
+                if let error = error {
+                    self.errorMessage = "エラーが発生しました: \(error.localizedDescription)"
+                    self.showError = true
+                    self.isProcessing = false
+                    return
+                }
+                guard let data = snapshot?.data() else {
+                    self.errorMessage = "コードが存在しません。"
+                    self.showError = true
+                    self.isProcessing = false
+                    return
+                }
+                let used = data["used"] as? Bool ?? false
+                guard !used else {
+                    self.errorMessage = "このコードは既に使用されています。"
+                    self.showError = true
+                    self.isProcessing = false
+                    return
+                }
+                guard let amount = data["amount"] as? Int, amount > 0 else {
+                    self.errorMessage = "無効なコード情報です。"
+                    self.showError = true
+                    self.isProcessing = false
+                    return
+                }
+                guard let uid = Auth.auth().currentUser?.uid else {
+                    self.errorMessage = "ログイン状態を確認してください。"
+                    self.showError = true
+                    self.isProcessing = false
+                    return
+                }
+                
+                let userRef = db.collection("users").document(uid)
+                
+                db.runTransaction({ txn, errPtr in
+                    // Get current user balance for validation if you want (optional)
+                    if let userDoc = try? txn.getDocument(userRef), let beforeBalance = userDoc.data()?["balance"] as? Double {
+                        if beforeBalance + Double(amount) > 100_000 {
+                            errPtr?.pointee = NSError(domain: "PrepaidCodeCharge", code: 1, userInfo: [NSLocalizedDescriptionKey: "残高は10万円以内にしてください"])
+                            return nil
+                        }
+                    }
+                    // Update user balance
+                    txn.updateData(["balance": FieldValue.increment(Double(amount))], forDocument: userRef)
+                    // Mark code as used
+                    txn.updateData([
+                        "used": true,
+                        "usedBy": uid,
+                        "usedAt": FieldValue.serverTimestamp()
+                    ], forDocument: codeRef)
+                    return nil
+                }, completion: { (_, txnError) in
+                    DispatchQueue.main.async {
+                        self.isProcessing = false
+                        if let txnError = txnError {
+                            self.errorMessage = txnError.localizedDescription
+                            self.showError = true
+                        } else {
+                            self.onSuccess(amount)
+                        }
+                    }
+                })
+            }
+        }
+    }
 }

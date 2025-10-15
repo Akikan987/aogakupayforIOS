@@ -6,23 +6,17 @@
 //
 
 import SwiftUI
-import FirebaseAuth
-import Foundation
+import FirebaseFirestore
 
 struct IDSendView: View {
-    let onRecipientSelected: (String?) -> Void
-
     @Environment(\.dismiss) private var dismiss
-    @State private var recipientUserID: String = ""
-    @State private var transactionRecipientDocID: String? = nil
+    @State private var recipientNickname: String = ""
+    @State private var transactionRecipientID: String? = nil
     @State private var showAlert = false
     @State private var alertMessage = ""
     @State private var isLoading = false
-    @State private var favoriteRecipients: [(nickname: String, userID: String)] = []
 
-    init(onRecipientSelected: @escaping (String?) -> Void) {
-        self.onRecipientSelected = onRecipientSelected
-    }
+    let suggestions = ["bank", "dealer"]
 
     var body: some View {
         NavigationStack {
@@ -31,7 +25,7 @@ struct IDSendView: View {
                     .font(.title2)
                     .fontWeight(.semibold)
 
-                TextField("相手のユーザーIDを入力", text: $recipientUserID)
+                TextField("送金先のニックネームを入力", text: $recipientNickname)
                     .padding(.horizontal)
                     .padding(.vertical, 10)
                     .background(
@@ -40,34 +34,28 @@ struct IDSendView: View {
                     )
                     .font(.title3)
                     .frame(height: 50)
-                    .disableAutocorrection(true)
-                    .autocapitalization(.none)
 
-                if !favoriteRecipients.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 12) {
-                            ForEach(favoriteRecipients, id: \.userID) { favorite in
-                                Text(favorite.nickname)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 8)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 20)
-                                            .stroke(Color.blue, lineWidth: 1)
-                                    )
-                                    .onTapGesture {
-                                        recipientUserID = favorite.userID
-                                    }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack {
+                        ForEach(suggestions, id: \.self) { nickname in
+                            Button(action: {
+                                recipientNickname = nickname
+                            }) {
+                                Text(nickname)
+                                    .font(.body)
+                                    .frame(minWidth: 60)
+                                    .padding(8)
+                                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.gray.opacity(0.2)))
                             }
                         }
-                        .padding(.horizontal, 4)
                     }
                 }
 
                 Button(action: {
-                    guard !recipientUserID.isEmpty else { return }
+                    guard !recipientNickname.isEmpty else { return }
                     isLoading = true
                     Task {
-                        await checkRecipientExists(withUserID: recipientUserID)
+                        await checkRecipientExists(withNickname: recipientNickname)
                     }
                 }) {
                     ZStack {
@@ -85,34 +73,25 @@ struct IDSendView: View {
                     .foregroundColor(Color(UIColor { $0.userInterfaceStyle == .dark ? .black : .white }))
                     .cornerRadius(30)
                 }
-                .opacity(recipientUserID.isEmpty || isLoading ? 0.5 : 1.0)
-                .disabled(recipientUserID.isEmpty || isLoading)
+                .opacity(recipientNickname.isEmpty || isLoading ? 0.5 : 1.0)
+                .disabled(recipientNickname.isEmpty || isLoading)
 
                 Spacer()
             }
             .navigationDestination(isPresented: Binding(
-                get: { transactionRecipientDocID != nil },
-                set: { newValue in
-                    if !newValue {
-                        transactionRecipientDocID = nil
-                    }
-                }
+                get: { transactionRecipientID != nil },
+                set: { newValue in if !newValue { transactionRecipientID = nil } }
             )) {
-                if let rid = transactionRecipientDocID {
+                if let rid = transactionRecipientID {
                     TransactionView(recipientID: rid)
-                        .onDisappear {
-                            onRecipientSelected(rid)
-                            dismiss()
-                        }
                 }
             }
             .padding()
-            .navigationTitle("IDで送金")
+            .navigationTitle("ニックネームで送金")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("閉じる") {
-                        onRecipientSelected(nil)
                         dismiss()
                     }
                 }
@@ -120,35 +99,27 @@ struct IDSendView: View {
             .alert(isPresented: $showAlert) {
                 Alert(title: Text("お知らせ"), message: Text(alertMessage), dismissButton: .default(Text("OK")))
             }
-            .onAppear {
-                fetchFavoriteRecipients()
-            }
-        }
-    }
-
-    private func fetchFavoriteRecipients() {
-        guard let currentUserUID = Auth.auth().currentUser?.uid else { return }
-        Task {
-            do {
-                let items = try await Function.getFavorites(for: currentUserUID)
-                await MainActor.run {
-                    self.favoriteRecipients = items.map { ($0.nickname, $0.userID) }
-                }
-            } catch {
-                // Optional: silently ignore or add banner/alert if needed
-            }
         }
     }
 
     @MainActor
-    private func checkRecipientExists(withUserID userID: String) async {
+    private func checkRecipientExists(withNickname nickname: String) async {
+        let db = Firestore.firestore()
         do {
-            let userInfo = try await Function.findUser(userID: userID)
-            transactionRecipientDocID = userInfo.uid
+            // Lookup user by nickname instead of userID.
+            let snapshot = try await db.collection("users").whereField("nickname", isEqualTo: nickname).getDocuments()
+            if let doc = snapshot.documents.first, let userID = doc.data()["userID"] as? String {
+                // Use canonical userID from found document for downstream.
+                transactionRecipientID = userID
+            } else {
+                alertMessage = "該当ユーザーが見つかりません"
+                showAlert = true
+            }
         } catch {
-            alertMessage = (error as NSError).localizedDescription.isEmpty ? "ユーザー情報の取得に失敗しました" : (error as NSError).localizedDescription
+            alertMessage = "通信エラー: \(error.localizedDescription)"
             showAlert = true
         }
         isLoading = false
     }
 }
+

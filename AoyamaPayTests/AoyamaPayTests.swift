@@ -1,8 +1,8 @@
 //
-//  青学ペイTests.swift
-//  青学ペイTests
+//  AoyamaPayTests.swift
+//  AoyamaPayTests
 //
-//  Created by Azul on 2025/07/15.
+//  Created by 金殷基 on 2025/07/15.
 //
 
 import Testing
