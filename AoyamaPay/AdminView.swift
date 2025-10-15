@@ -17,7 +17,7 @@ struct AdminView: View {
 
     var body: some View {
         VStack(spacing: 32) {
-            Text("チャージ画面")
+            Text("チャージ管理画面")
                 .font(.largeTitle.bold())
                 .padding(.top, 40)
                 .accessibilityAddTraits(.isHeader)
