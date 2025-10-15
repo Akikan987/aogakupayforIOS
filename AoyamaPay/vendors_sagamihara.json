@@ -1,0 +1,1182 @@
+[
+  {
+    "id": 1,
+    "code": "01",
+    "name": "鉄板おの田",
+    "english_name": "",
+    "products": [
+      "鉄板料理"
+    ],
+    "categories": [
+      "grill"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 1,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "小野田研究室｜最先端テクノロジーによる鉄板料理を相模原祭でご賞味あれ！",
+    "keywords": [
+      "鉄板おの田",
+      "鉄板料理"
+    ]
+  },
+  {
+    "id": 2,
+    "code": "02",
+    "name": "OH！林ジンジャーfeat.芋",
+    "english_name": "",
+    "products": [
+      "ジンジャー",
+      "大学芋"
+    ],
+    "categories": [
+      "drink",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 1,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "大林ゼミ｜教授おすすめジンジャーと大学芋",
+    "keywords": [
+      "OH！林ジンジャーfeat.芋",
+      "ジンジャー",
+      "大学芋"
+    ]
+  },
+  {
+    "id": 3,
+    "code": "03",
+    "name": "I’m aoyama?",
+    "english_name": "",
+    "products": [
+      "あげパン"
+    ],
+    "categories": [
+      "bread"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 1,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "青山祭実行委員会｜サクふわのノスタルジーを感じさせる、あげパン",
+    "keywords": [
+      "I’m aoyama?",
+      "あげパン"
+    ]
+  },
+  {
+    "id": 4,
+    "code": "04",
+    "name": "飯島まんぷく屋",
+    "english_name": "",
+    "products": [
+      "焼き鳥",
+      "フランクフルト",
+      "ラムネ"
+    ],
+    "categories": [
+      "grill",
+      "sausage"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 2,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "飯島研究室｜焼き鳥とフランクフルト、ラムネを販売",
+    "keywords": [
+      "フランクフルト",
+      "ラムネ",
+      "焼き鳥",
+      "飯島まんぷく屋"
+    ]
+  },
+  {
+    "id": 5,
+    "code": "05",
+    "name": "塩焼きそば",
+    "english_name": "",
+    "products": [
+      "焼きそば"
+    ],
+    "categories": [
+      "grill",
+      "noodles"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 2,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "メロディハウス音楽愛好会｜軽音サークルメロディハウスが作る塩焼きそば",
+    "keywords": [
+      "塩焼きそば",
+      "焼きそば"
+    ]
+  },
+  {
+    "id": 6,
+    "code": "06",
+    "name": "アイス屋さん",
+    "english_name": "",
+    "products": [
+      "アイス"
+    ],
+    "categories": [
+      "ice",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 2,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "青山学院大学Polaris学習ボランティア愛好会｜文化祭で冷たいアイス",
+    "keywords": [
+      "アイス",
+      "アイス屋さん"
+    ]
+  },
+  {
+    "id": 7,
+    "code": "07",
+    "name": "SIVA型抜き",
+    "english_name": "",
+    "products": [
+      "型抜き"
+    ],
+    "categories": [
+      "game"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 3,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "SIVAボランティア愛好会｜イカゲームで流行った型抜き！",
+    "keywords": [
+      "SIVA型抜き",
+      "型抜き"
+    ]
+  },
+  {
+    "id": 8,
+    "code": "08",
+    "name": "必勝！熱々肉まん",
+    "english_name": "",
+    "products": [
+      "肉まん"
+    ],
+    "categories": [
+      "snack"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 3,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "体育会サッカー部｜熱々肉まんをどうぞ！",
+    "keywords": [
+      "必勝！熱々肉まん",
+      "肉まん"
+    ]
+  },
+  {
+    "id": 9,
+    "code": "09",
+    "name": "ピンポンたこ焼き",
+    "english_name": "",
+    "products": [
+      "たこ焼き"
+    ],
+    "categories": [
+      "grill",
+      "snack"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 3,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "クアイロー卓球愛好会｜外はカリッと、中はトロッと！揚げたこ焼き",
+    "keywords": [
+      "たこ焼き",
+      "ピンポンたこ焼き"
+    ]
+  },
+  {
+    "id": 10,
+    "code": "10",
+    "name": "みやこラーメン",
+    "english_name": "",
+    "products": [
+      "ラーメン"
+    ],
+    "categories": [
+      "noodles",
+      "soup"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 4,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "MF3.11 東北応援愛好会｜宮古産ワカメを使った醤油ラーメン",
+    "keywords": [
+      "みやこラーメン",
+      "ラーメン"
+    ]
+  },
+  {
+    "id": 11,
+    "code": "11",
+    "name": "自然茶屋",
+    "english_name": "",
+    "products": [
+      "レモネード",
+      "ハーブティー"
+    ],
+    "categories": [
+      "drink",
+      "lemonade",
+      "tea"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 4,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "自然研究会｜色が変わるレモネード、ハーブティ",
+    "keywords": [
+      "ハーブティー",
+      "レモネード",
+      "自然茶屋"
+    ]
+  },
+  {
+    "id": 12,
+    "code": "12",
+    "name": "餃子ドッグ",
+    "english_name": "",
+    "products": [
+      "餃子ドッグ"
+    ],
+    "categories": [
+      "snack"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 4,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "SIVAボランティア愛好会｜去年即完売の餃子ドッグ",
+    "keywords": [
+      "餃子ドッグ"
+    ]
+  },
+  {
+    "id": 13,
+    "code": "13",
+    "name": "ポテトの匠",
+    "english_name": "",
+    "products": [
+      "チュロス",
+      "ポテト"
+    ],
+    "categories": [
+      "fried",
+      "snack",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 5,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "長橋研究室｜選べるチュロスとポテト",
+    "keywords": [
+      "チュロス",
+      "ポテト",
+      "ポテトの匠"
+    ]
+  },
+  {
+    "id": 14,
+    "code": "14",
+    "name": "社情cafe",
+    "english_name": "",
+    "products": [
+      "サーターアンダギー"
+    ],
+    "categories": [
+      "fried",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 5,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "社会情報学部学生会｜揚げたてのサーターアンダギー",
+    "keywords": [
+      "サーターアンダギー",
+      "社情cafe"
+    ]
+  },
+  {
+    "id": 15,
+    "code": "15",
+    "name": "竹さんの牛串",
+    "english_name": "",
+    "products": [
+      "牛串"
+    ],
+    "categories": [
+      "grill",
+      "meat"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "F-side",
+    "row": 5,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "竹田賢ゼミナール｜牛串を販売",
+    "keywords": [
+      "牛串",
+      "竹さんの牛串"
+    ]
+  },
+  {
+    "id": 16,
+    "code": "16",
+    "name": "SALBEVERAGE",
+    "english_name": "",
+    "products": [
+      "ドリンク"
+    ],
+    "categories": [
+      "drink"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 1,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "SALVATOREサッカー愛好会4年｜サルバのつめた〜いドリンク",
+    "keywords": [
+      "SALBEVERAGE",
+      "ドリンク"
+    ]
+  },
+  {
+    "id": 17,
+    "code": "17",
+    "name": "ゲレンデチャーハン",
+    "english_name": "",
+    "products": [
+      "チャーハン"
+    ],
+    "categories": [
+      "fried",
+      "rice"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 1,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "USAスキー愛好会｜野沢温泉から送るチャーハン",
+    "keywords": [
+      "ゲレンデチャーハン",
+      "チャーハン"
+    ]
+  },
+  {
+    "id": 18,
+    "code": "18",
+    "name": "ポップンカー",
+    "english_name": "",
+    "products": [
+      "ポップコーン",
+      "タイパンツ",
+      "コーヒー豆"
+    ],
+    "categories": [
+      "bread",
+      "coffee",
+      "drink",
+      "goods",
+      "snack"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 1,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "齋藤ゼミ｜タイ風ポップコーン、タイパンツ、コーヒー豆",
+    "keywords": [
+      "コーヒー豆",
+      "タイパンツ",
+      "ポップコーン",
+      "ポップンカー"
+    ]
+  },
+  {
+    "id": 19,
+    "code": "19",
+    "name": "コロッケ屋さん",
+    "english_name": "",
+    "products": [
+      "コロッケ"
+    ],
+    "categories": [
+      "fried",
+      "snack"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 2,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "fan×fun学生ボランティア愛好会｜揚げたてアツアツ！コロッケ",
+    "keywords": [
+      "コロッケ",
+      "コロッケ屋さん"
+    ]
+  },
+  {
+    "id": 20,
+    "code": "20",
+    "name": "ふしやパパのてっぱん屋",
+    "english_name": "",
+    "products": [
+      "鉄板料理"
+    ],
+    "categories": [
+      "grill"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 2,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "伏屋ゼミナール｜老舗のてっぱん屋",
+    "keywords": [
+      "ふしやパパのてっぱん屋",
+      "鉄板料理"
+    ]
+  },
+  {
+    "id": 21,
+    "code": "21",
+    "name": "",
+    "english_name": "",
+    "products": [],
+    "categories": [],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 2,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "",
+    "keywords": [
+      ""
+    ]
+  },
+  {
+    "id": 22,
+    "code": "22",
+    "name": "リコなん焼きそば",
+    "english_name": "",
+    "products": [
+      "焼きそば"
+    ],
+    "categories": [
+      "grill",
+      "noodles"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 3,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "理工軟式野球部｜香ばしいソース香る熱々の一皿",
+    "keywords": [
+      "リコなん焼きそば",
+      "焼きそば"
+    ]
+  },
+  {
+    "id": 23,
+    "code": "23",
+    "name": "ラーコモのわらび餅ドリンク",
+    "english_name": "",
+    "products": [
+      "わらび餅ドリンク"
+    ],
+    "categories": [
+      "dessert",
+      "drink"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 3,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "情報メディアセンター AIM Commons｜わらび餅ドリンク",
+    "keywords": [
+      "わらび餅ドリンク",
+      "ラーコモのわらび餅ドリンク"
+    ]
+  },
+  {
+    "id": 24,
+    "code": "24",
+    "name": "OCポテ（推しポテ）",
+    "english_name": "",
+    "products": [
+      "ポテト"
+    ],
+    "categories": [
+      "fried",
+      "snack"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 3,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "オープンキャンパス学生スタッフ｜4種の味のポテト",
+    "keywords": [
+      "OCポテ（推しポテ）",
+      "ポテト"
+    ]
+  },
+  {
+    "id": 25,
+    "code": "25",
+    "name": "エリック教授の究極黒糖カステラ",
+    "english_name": "",
+    "products": [
+      "黒糖パン",
+      "黒糖ベビーカステラ"
+    ],
+    "categories": [
+      "bread",
+      "cake",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 4,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "松永エリック匡史ゼミ｜黒糖パンと黒糖ベビーカステラ",
+    "keywords": [
+      "エリック教授の究極黒糖カステラ",
+      "黒糖パン",
+      "黒糖ベビーカステラ"
+    ]
+  },
+  {
+    "id": 26,
+    "code": "26",
+    "name": "アンリミさんのスモアサンド",
+    "english_name": "",
+    "products": [
+      "スモアサンド"
+    ],
+    "categories": [
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 4,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "UN:LIMITED フィールドスタディ愛好会｜スモアサンド（マシュマロ＋クッキー）",
+    "keywords": [
+      "アンリミさんのスモアサンド",
+      "スモアサンド"
+    ]
+  },
+  {
+    "id": 27,
+    "code": "27",
+    "name": "HOT GRILL 宇田ゼミ",
+    "english_name": "",
+    "products": [
+      "焼きそば",
+      "フランクフルト"
+    ],
+    "categories": [
+      "grill",
+      "noodles",
+      "sausage"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 4,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "宇田ゼミ｜焼きそばとフランク",
+    "keywords": [
+      "HOT GRILL 宇田ゼミ",
+      "フランクフルト",
+      "焼きそば"
+    ]
+  },
+  {
+    "id": 28,
+    "code": "28",
+    "name": "サブ研の一口チュロス",
+    "english_name": "",
+    "products": [
+      "チュロス"
+    ],
+    "categories": [
+      "fried",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 5,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "サブカルチャー研究愛好会｜一口チュロス（4種の味）",
+    "keywords": [
+      "サブ研の一口チュロス",
+      "チュロス"
+    ]
+  },
+  {
+    "id": 29,
+    "code": "29",
+    "name": "ROCKココアwithドーナツ",
+    "english_name": "",
+    "products": [
+      "ココア",
+      "ドーナツ"
+    ],
+    "categories": [
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 5,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "軽音楽振興愛好会｜ココアとドーナツ",
+    "keywords": [
+      "ROCKココアwithドーナツ",
+      "ココア",
+      "ドーナツ"
+    ]
+  },
+  {
+    "id": 30,
+    "code": "30",
+    "name": "香川ゼミの揚げ焼き餃子！！！！",
+    "english_name": "",
+    "products": [
+      "餃子"
+    ],
+    "categories": [],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "Center",
+    "row": 5,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "香川ゼミ｜様々な種類の餃子",
+    "keywords": [
+      "餃子",
+      "香川ゼミの揚げ焼き餃子！！！！"
+    ]
+  },
+  {
+    "id": 31,
+    "code": "31",
+    "name": "ロティる？‐タイ風クレープ‐",
+    "english_name": "",
+    "products": [
+      "ロティ",
+      "クレープ"
+    ],
+    "categories": [
+      "crepe",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 1,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "GSC学生連合｜タイの屋台スイーツ『ロティ』",
+    "keywords": [
+      "クレープ",
+      "ロティ",
+      "ロティる？‐タイ風クレープ‐"
+    ]
+  },
+  {
+    "id": 32,
+    "code": "32",
+    "name": "タコス",
+    "english_name": "",
+    "products": [
+      "タコス"
+    ],
+    "categories": [
+      "mexican"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 1,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "TAQUERIAタコス愛好団体｜タコス専門サークルのタコス",
+    "keywords": [
+      "タコス"
+    ]
+  },
+  {
+    "id": 33,
+    "code": "33",
+    "name": "うますぐる(アゲ)^2アイス",
+    "english_name": "",
+    "products": [
+      "アイス",
+      "パン"
+    ],
+    "categories": [
+      "bread",
+      "ice",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 1,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "山中研究室｜アイスとパンを提供",
+    "keywords": [
+      "うますぐる(アゲ)^2アイス",
+      "アイス",
+      "パン"
+    ]
+  },
+  {
+    "id": 34,
+    "code": "34",
+    "name": "スナック らいじんぐ",
+    "english_name": "",
+    "products": [
+      "えびせん",
+      "チュロス"
+    ],
+    "categories": [
+      "fried",
+      "snack",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 2,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "Risingバスケットボール愛好会｜えびせん、ちゅろす",
+    "keywords": [
+      "えびせん",
+      "スナック らいじんぐ",
+      "チュロス"
+    ]
+  },
+  {
+    "id": 35,
+    "code": "35",
+    "name": "東南アジアカフェ",
+    "english_name": "",
+    "products": [
+      "ドリンク"
+    ],
+    "categories": [
+      "drink"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 2,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "堀江ゼミ｜東南アジアの雰囲気を味わえるカフェ",
+    "keywords": [
+      "ドリンク",
+      "東南アジアカフェ"
+    ]
+  },
+  {
+    "id": 36,
+    "code": "36",
+    "name": "drop by.",
+    "english_name": "",
+    "products": [
+      "コーヒー",
+      "ソーダ"
+    ],
+    "categories": [
+      "coffee",
+      "drink",
+      "soda"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 2,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "青山珈琲愛好会｜ドリップコーヒー、カスカラソーダ",
+    "keywords": [
+      "drop by.",
+      "コーヒー",
+      "ソーダ"
+    ]
+  },
+  {
+    "id": 37,
+    "code": "37",
+    "name": "SALVATORI",
+    "english_name": "",
+    "products": [],
+    "categories": [],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 3,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "SALVATOREサッカー愛好会｜秘伝のタレ味／塩味（詳細は不明）",
+    "keywords": [
+      "SALVATORI"
+    ]
+  },
+  {
+    "id": 38,
+    "code": "38",
+    "name": "足が速くなる？！ベビーカステラ",
+    "english_name": "",
+    "products": [
+      "ベビーカステラ"
+    ],
+    "categories": [
+      "cake",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 3,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "陸上愛好会｜ベビーカステラ",
+    "keywords": [
+      "ベビーカステラ",
+      "足が速くなる？！ベビーカステラ"
+    ]
+  },
+  {
+    "id": 39,
+    "code": "39",
+    "name": "あなたのハートを射抜きます",
+    "english_name": "",
+    "products": [
+      "バニラアイス",
+      "たい焼き"
+    ],
+    "categories": [
+      "ice",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 3,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "理工弓道部｜たい焼きトッピングのバニラアイス",
+    "keywords": [
+      "あなたのハートを射抜きます",
+      "たい焼き",
+      "バニラアイス"
+    ]
+  },
+  {
+    "id": 40,
+    "code": "40",
+    "name": "アサイーボウル",
+    "english_name": "",
+    "products": [
+      "アサイーボウル"
+    ],
+    "categories": [
+      "dessert",
+      "fruit"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 4,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "CTGV｜フルーツたくさんのアサイーボウル",
+    "keywords": [
+      "アサイーボウル"
+    ]
+  },
+  {
+    "id": 41,
+    "code": "41",
+    "name": "山本のベビカス",
+    "english_name": "",
+    "products": [
+      "ベビーカステラ"
+    ],
+    "categories": [
+      "cake",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 4,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "理工弓OB｜ベビーカステラ（2種の味）",
+    "keywords": [
+      "ベビーカステラ",
+      "山本のベビカス"
+    ]
+  },
+  {
+    "id": 42,
+    "code": "42",
+    "name": "福島屋のエビ焼きそば",
+    "english_name": "",
+    "products": [
+      "焼きそば"
+    ],
+    "categories": [
+      "grill",
+      "noodles"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 4,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "<個人>渡辺優斗｜福島県の食材を使ったエビ焼きそば",
+    "keywords": [
+      "焼きそば",
+      "福島屋のエビ焼きそば"
+    ]
+  },
+  {
+    "id": 43,
+    "code": "43",
+    "name": "SHANTIチュロス部",
+    "english_name": "",
+    "products": [
+      "チュロス"
+    ],
+    "categories": [
+      "fried",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 5,
+    "col": 1,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "SHANTISHANTI 国際ボランティア愛好会｜揚げたてチュロス",
+    "keywords": [
+      "SHANTIチュロス部",
+      "チュロス"
+    ]
+  },
+  {
+    "id": 44,
+    "code": "44",
+    "name": "福祉の自主製品販売",
+    "english_name": "",
+    "products": [
+      "手作り菓子",
+      "雑貨"
+    ],
+    "categories": [
+      "goods",
+      "sweets"
+    ],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 5,
+    "col": 2,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "相模原市障害者地域作業所等連絡協議会・バオバブ｜手作り菓子や雑貨を販売",
+    "keywords": [
+      "手作り菓子",
+      "福祉の自主製品販売",
+      "雑貨"
+    ]
+  },
+  {
+    "id": 45,
+    "code": "45",
+    "name": "君にタピmint♡",
+    "english_name": "",
+    "products": [
+      "タピオカ"
+    ],
+    "categories": [],
+    "building": "スクエアエリア（D・E・F棟の間）",
+    "zone": "D-side",
+    "row": 5,
+    "col": 3,
+    "promoted": false,
+    "aogaku_pay_supported": false,
+    "sns": "",
+    "homepage": "",
+    "remarks": "mintバドミントン愛好会｜タピオカを販売",
+    "keywords": [
+      "タピオカ",
+      "君にタピmint♡"
+    ]
+  }
+]

@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (request.auth.token.admin == true || request.auth.token.owner == true);
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      // 読み取り: 本人 or 管理者
+      allow read: if isOwner(uid) || isAdmin();
+
+      // 作成: Cloud Functions 経由のみ許可
+      allow create: if false;  // Cloud Functions 経由のみ作成を許可
+
+      // 更新: Cloud Functions 経由に統一
+      allow update: if false;  // プロフィール変更も含め、更新はCF経由に統一
+
+      // 削除: 不可（退会はCFで論理削除）
+      allow delete: if false;
+
+      // 取引履歴: 読み取りのみ許可、書き込みは全てCF経由
+      match /transactions/{txnId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow write: if false;
+      }
+
+      // お気に入り: 本人のみ読み書き可
+      match /favorites/{favId} {
+        allow read, create, update, delete: if isOwner(uid);
+      }
+    }
+
+    // プリペイドコード: 直接アクセス禁止（CF経由のみ）
+    match /prepaidCodes/{code} {
+      allow read, write: if false;
+    }
+
+    // ユニークキー予約: 直接アクセス禁止（CF経由のみ）
+    match /uniqueKeys/{key} {
+      allow read, write: if false;
+    }
+
+    // 冪等台帳: 直接アクセス禁止（CF経由のみ）
+    match /ledger/{requestId} {
+      allow read, write: if false;
+    }
+
+    // 不完全登録のメモ: 管理者のみ
+    match /incompleteRegistrations/{doc} {
+      allow read, write: if isAdmin();
+    }
+
+    // settlementRequests は現時点ではクライアント直接アクセスを許可しない（必要なら要件に応じて見直し）
+    match /settlementRequests/{doc} {
+      allow read, write: if false;
+    }
+  }
+}

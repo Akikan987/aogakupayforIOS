@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>青学ペイ</title>
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #f2f2f7;
+  color: #1c1c1e;
+  text-align: center;
+  padding: 24px;
+  margin: 0;
+}
+.container {
+  max-width: 460px;
+  margin: auto;
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 32px 24px;
+  box-shadow: 0 0 0 1px rgba(60,60,67,0.12), 0 4px 12px rgba(0,0,0,0.05);
+}
+h1 {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: #1c1c1e;
+}
+p {
+  font-size: 17px;
+  margin: 10px 0;
+  color: #3a3a3c;
+  line-height: 1.5;
+}
+img {
+  width: 260px;
+  height: 260px;
+  margin: 24px auto;
+  display: block;
+}
+.button-copy {
+  display: inline-block;
+  width: 90%;
+  max-width: 300px;
+  margin: 8px auto;
+  padding: 14px 0;
+  background-color: #007aff;
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+}
+.button-copy:active {
+  background-color: #005bb5;
+}
+.button-outline {
+  background-color: #ffffff;
+  color: #007aff;
+  border: 2px solid #007aff;
+  box-shadow: none;
+}
+.button-outline:active {
+  background-color: #e5f0ff;
+}
+#copyNotification {
+  display: none;
+  margin-top: 10px;
+  font-size: 16px;
+  color: #34c759;
+  font-weight: 500;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>青学ペイ</h1>
+  <p>以下のQRコードを読み取るかリンクを共有し、青山祭でのキャッシュレス体験をいち早くお試しください。</p>
+  <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=https%3A%2F%2Ftestflight.apple.com%2Fjoin%2Fweuxb116" alt="TestFlight QR Code">
+
+  <a href="https://testflight.apple.com/join/weuxb116" class="button-copy button-outline">TestFlightで開く</a>
+
+  <p>SNSで共有する</p>
+  <a href="https://line.me/R/msg/text/?%E9%9D%92%E5%AD%A6%E3%83%9A%E3%82%A4%E3%81%AE%E3%83%99%E3%83%BC%E3%82%BF%E3%83%86%E3%82%B9%E3%83%88%E3%81%AB%E3%81%94%E5%8F%82%E5%8A%A0%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%EF%BC%81%20https%3A%2F%2Ftestflight.apple.com%2Fjoin%2Fweuxb116" target="_blank" class="button-copy">LINEで共有</a>
+  <a href="https://twitter.com/intent/tweet?text=%E9%9D%92%E5%AD%A6%E3%83%9A%E3%82%A4%E3%81%AE%E3%83%99%E3%83%BC%E3%82%BF%E3%83%86%E3%82%B9%E3%83%88%E3%81%AB%E3%81%94%E5%8F%82%E5%8A%A0%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%EF%BC%81%20https%3A%2F%2Ftestflight.apple.com%2Fjoin%2Fweuxb116" target="_blank" class="button-copy">X (Twitter)で共有</a>
+  <a href="#" onclick="copyLink(); window.open('https://www.instagram.com/direct/inbox/', '_blank'); return false;" class="button-copy">Instagramで共有</a>
+
+  <button class="button-copy" onclick="copyLink()">リンクをコピーする</button>
+  <p id="copyNotification">コピーされました！</p>
+</div>
+<script>
+function copyLink() {
+  const link = 'https://testflight.apple.com/join/weuxb116';
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link).then(() => {
+      showCopyNotification();
+    }).catch(err => {
+      fallbackCopyTextToClipboard(link);
+    });
+  } else {
+    fallbackCopyTextToClipboard(link);
+  }
+}
+function fallbackCopyTextToClipboard(text) {
+  const textArea = document.createElement('textarea');
+  textArea.value = text;
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+  try {
+    document.execCommand('copy');
+    showCopyNotification();
+  } catch (err) {
+    alert('コピーに失敗しました: ' + err);
+  }
+  document.body.removeChild(textArea);
+}
+function showCopyNotification() {
+  const notification = document.getElementById('copyNotification');
+  notification.style.display = 'block';
+  setTimeout(() => {
+    notification.style.display = 'none';
+  }, 2000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2146 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "" : {
+
+    },
+    "@%@" : {
+
+    },
+    "%" : {
+
+    },
+    "%@ に %@ を支払いました" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ に %2$@ を支払いました"
+          }
+        }
+      }
+    },
+    "%@ に ¥%lld チャージしますか？" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ に ¥%2$lld チャージしますか？"
+          }
+        }
+      }
+    },
+    "%@ 円" : {
+
+    },
+    "%@¥%@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@¥%2$@"
+          }
+        }
+      }
+    },
+    "%lld 円" : {
+
+    },
+    "%lld 回" : {
+
+    },
+    "%lld/140" : {
+
+    },
+    "※ 学科を選択してください。" : {
+
+    },
+    "※ 学部を選択してください。" : {
+
+    },
+    "¥" : {
+
+    },
+    "¥%@ チャージが完了しました。" : {
+
+    },
+    "¥%lld" : {
+
+    },
+    "0.0〜100.0" : {
+
+    },
+    "0.0〜100.0% の範囲で入力してください" : {
+
+    },
+    "1回のチャージ上限は¥%@です。" : {
+
+    },
+    "Aogaku Pay" : {
+
+    },
+    "Aoyama Pay アカウントを作成" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create an account of Aoyama Pay"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aoyama Pay 신규등록"
+          }
+        }
+      }
+    },
+    "Aoyama Payで青山祭をもっと便利で賢く！" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enjoy Aoyama Festival smartly with Aoyama Pay!"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aoyama Pay로 아오야마제를 더 편리하게!"
+          }
+        }
+      }
+    },
+    "app_lock" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリロック"
+          }
+        }
+      }
+    },
+    "app_theme" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリテーマ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테마"
+          }
+        }
+      }
+    },
+    "Azul" : {
+
+    },
+    "back_to_home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホームに戻る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈으로 돌아가기"
+          }
+        }
+      }
+    },
+    "balance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残高"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잔액"
+          }
+        }
+      }
+    },
+    "balance_kids" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ざんだか"
+          }
+        }
+      }
+    },
+    "cancel_button" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        }
+      }
+    },
+    "change_qr_background" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景を変更"
+          }
+        }
+      }
+    },
+    "charge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャージ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전"
+          }
+        }
+      }
+    },
+    "charge_kids" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャージ"
+          }
+        }
+      }
+    },
+    "Cloud Function利用推移（週間）" : {
+
+    },
+    "currency" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通貨"
+          }
+        }
+      }
+    },
+    "demo_mode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デモ用プレミアムモード"
+          }
+        }
+      }
+    },
+    "demo_premium_mode" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有料版モード"
+          }
+        }
+      }
+    },
+    "developer" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開発者"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개발자"
+          }
+        }
+      }
+    },
+    "edit_profile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロフィールを編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로필 편집"
+          }
+        }
+      }
+    },
+    "error_title" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エラー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에러"
+          }
+        }
+      }
+    },
+    "Eungi Kim" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "김은기"
+          }
+        }
+      }
+    },
+    "example@email.com" : {
+
+    },
+    "Face ID" : {
+
+    },
+    "Face IDで解除" : {
+
+    },
+    "Face IDで認証中..." : {
+
+    },
+    "feature_not_available" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この機能は利用できません"
+          }
+        }
+      }
+    },
+    "free_version_limit_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料版は５件まで表示されます。"
+          }
+        }
+      }
+    },
+    "ID: %@" : {
+
+    },
+    "IDで送信" : {
+
+    },
+    "IDで送金" : {
+
+    },
+    "kids_mode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キッズモード"
+          }
+        }
+      }
+    },
+    "language" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語"
+          }
+        }
+      }
+    },
+    "loading_user_data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザー情報読み込み中…"
+          }
+        }
+      }
+    },
+    "merchantUid" : {
+
+    },
+    "no_transactions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取引履歴がありません"
+          }
+        }
+      }
+    },
+    "not_eungi" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エウンギじゃないよ。ウンギだよ！"
+          }
+        }
+      }
+    },
+    "OK" : {
+
+    },
+    "ok_button" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Onboarding illustration" : {
+
+    },
+    "Payment ID" : {
+
+    },
+    "Payment ID: %@" : {
+
+    },
+    "premium_features" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレミアム機能"
+          }
+        }
+      }
+    },
+    "premium_only_feature" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "💎プレミアム限定機能"
+          }
+        }
+      }
+    },
+    "profile" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロフィール"
+          }
+        }
+      }
+    },
+    "purchase_premium" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレミアム版を購入"
+          }
+        }
+      }
+    },
+    "QR UID: %@" : {
+
+    },
+    "qr_generation_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QRコード生成失敗"
+          }
+        }
+      }
+    },
+    "QRコード" : {
+
+    },
+    "QRコードスキャン" : {
+
+    },
+    "QRコードを拡大表示" : {
+
+    },
+    "QRコードを読み取りチャージ" : {
+
+    },
+    "QRスキャン" : {
+
+    },
+    "receive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受け取り"
+          }
+        }
+      }
+    },
+    "request" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請求"
+          }
+        }
+      }
+    },
+    "request_kids" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もらう"
+          }
+        }
+      }
+    },
+    "reset" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初期化"
+          }
+        }
+      }
+    },
+    "reset_user_info" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザー情報をリセット"
+          }
+        }
+      }
+    },
+    "reset_user_info_message" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "qdfur"
+          }
+        }
+      }
+    },
+    "restore_purchase" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を復元"
+          }
+        }
+      }
+    },
+    "security" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セキュリティ"
+          }
+        }
+      }
+    },
+    "send" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送金"
+          }
+        }
+      }
+    },
+    "send_kids" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "おくる"
+          }
+        }
+      }
+    },
+    "set_app_lock" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロックを設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠금 설정"
+          }
+        }
+      }
+    },
+    "settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정"
+          }
+        }
+      }
+    },
+    "SNS" : {
+
+    },
+    "support" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開発者をサポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "지원"
+          }
+        }
+      }
+    },
+    "support_developer" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開発者を応援する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "개발자 응원하기"
+          }
+        }
+      }
+    },
+    "thank_you" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ありがとう！"
+          }
+        }
+      }
+    },
+    "transaction_history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取引履歴"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "거래 이력"
+          }
+        }
+      }
+    },
+    "transaction_history_kids" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "りれき"
+          }
+        }
+      }
+    },
+    "transaction_history_limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料版では履歴は直近5件まで表示されます"
+          }
+        }
+      }
+    },
+    "UBoard" : {
+
+    },
+    "URLが不正です: %@" : {
+
+    },
+    "user_info" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザー情報"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "유저 정보"
+          }
+        }
+      }
+    },
+    "version" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "버전"
+          }
+        }
+      }
+    },
+    "XXXX-XXXX-XXXX" : {
+
+    },
+    "アカウント" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정"
+          }
+        }
+      }
+    },
+    "アカウントが無効です。再度ログインしてください。" : {
+
+    },
+    "アカウント編集" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 편집"
+          }
+        }
+      }
+    },
+    "あなたのQRコード" : {
+
+    },
+    "あなたの残高: ¥%@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "당신의 잔액: ¥%@"
+          }
+        }
+      }
+    },
+    "アプリをロック" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 잠금"
+          }
+        }
+      }
+    },
+    "アプリを共有" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱을 공유"
+          }
+        }
+      }
+    },
+    "アプリ共有" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 공유"
+          }
+        }
+      }
+    },
+    "アプリ設定" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "엡 설정"
+          }
+        }
+      }
+    },
+    "ありがとう！" : {
+
+    },
+    "エウンギじゃないよ、ウンギだよ！" : {
+
+    },
+    "エラー" : {
+
+    },
+    "オフ" : {
+
+    },
+    "オン" : {
+
+    },
+    "お気に入りから削除" : {
+
+    },
+    "お気に入りに追加" : {
+
+    },
+    "お知らせ" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림"
+          }
+        }
+      }
+    },
+    "カテゴリ" : {
+
+    },
+    "カメラアクセスが許可されていません" : {
+
+    },
+    "カメラの使用許可が必要です。設定画面で許可してください。" : {
+
+    },
+    "ギフトカードのコードを枠内に合わせてください" : {
+
+    },
+    "キャンセル" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        }
+      }
+    },
+    "クラブ・サークル" : {
+
+    },
+    "クラブ・サークル（確認待ち）" : {
+
+    },
+    "クラブ・サークル（確認済み）" : {
+
+    },
+    "クラブ・サークル名" : {
+
+    },
+    "クリア" : {
+
+    },
+    "コードをコピー" : {
+
+    },
+    "コードを使う" : {
+
+    },
+    "コードを即時発行" : {
+
+    },
+    "コード表示" : {
+
+    },
+    "このQRコードをスタッフに提示してください" : {
+
+    },
+    "このコードを相手に読み取ってもらってください" : {
+
+    },
+    "このマップは現在のOSバージョンでは表示できません。" : {
+
+    },
+    "この加盟店を承認する" : {
+
+    },
+    "この機能は有料版でのみ利用可能です。" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기능은 프리미엄 버전에서만 이용 가능합니다."
+          }
+        }
+      }
+    },
+    "ご登録のメールアドレスを入力してください。リセット用リンクをお送りします。" : {
+
+    },
+    "サインアウト" : {
+
+    },
+    "サインイン" : {
+
+    },
+    "サマリー" : {
+
+    },
+    "セイ" : {
+
+    },
+    "セキュリティ" : {
+
+    },
+    "ゾーン" : {
+
+    },
+    "ゾーン: %@" : {
+
+    },
+    "ゾーン: %@ ・ %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "ゾーン: %1$@ ・ %2$@"
+          }
+        }
+      }
+    },
+    "その他" : {
+
+    },
+    "タップで拡大表示" : {
+
+    },
+    "チェック済み" : {
+
+    },
+    "チャージ" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전"
+          }
+        }
+      }
+    },
+    "チャージエラー" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전 오류"
+          }
+        }
+      }
+    },
+    "チャージ処理が完了しました" : {
+
+    },
+    "チャージ完了" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전 완료"
+          }
+        }
+      }
+    },
+    "チャージ履歴" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전 이력"
+          }
+        }
+      }
+    },
+    "チャージ方法" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충전 수단"
+          }
+        }
+      }
+    },
+    "チャージ方法を選択" : {
+
+    },
+    "チャージ業務" : {
+
+    },
+    "チャージ金額: ¥%@" : {
+
+    },
+    "データがありません" : {
+
+    },
+    "テーマ" : {
+
+    },
+    "テーマ設定" : {
+
+    },
+    "デモチャージ" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "테스트 충전"
+          }
+        }
+      }
+    },
+    "ニックネーム" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닉네임"
+          }
+        }
+      }
+    },
+    "バージョン" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버전"
+          }
+        }
+      }
+    },
+    "はい" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네"
+          }
+        }
+      }
+    },
+    "はじめにOnboardingを完了させてください" : {
+
+    },
+    "パスコードが間違っています" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호가 다릅니다"
+          }
+        }
+      }
+    },
+    "パスコードを入力してください" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호를 입력해 주세요"
+          }
+        }
+      }
+    },
+    "パスコード変更" : {
+
+    },
+    "パスコード設定" : {
+
+    },
+    "パスワード" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호"
+          }
+        }
+      }
+    },
+    "パスワードリセット" : {
+
+    },
+    "パスワードをリセットする" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호 초기화"
+          }
+        }
+      }
+    },
+    "パスワードを変更" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호 변경"
+          }
+        }
+      }
+    },
+    "パスワードを忘れた場合" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호를 잊은 경우"
+          }
+        }
+      }
+    },
+    "パスワードを表示" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호 표시"
+          }
+        }
+      }
+    },
+    "パスワードを非表示" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호 비표시"
+          }
+        }
+      }
+    },
+    "パスワード再設定" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호 재설정"
+          }
+        }
+      }
+    },
+    "パスワード変更" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호 변경"
+          }
+        }
+      }
+    },
+    "パスワード確認" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호 확인"
+          }
+        }
+      }
+    },
+    "パスワード設定" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호 설정"
+          }
+        }
+      }
+    },
+    "バナー画像が見つかりません" : {
+
+    },
+    "ビルド" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빌드"
+          }
+        }
+      }
+    },
+    "フィードバック" : {
+
+    },
+    "フィードバックを送信" : {
+
+    },
+    "フィルタ" : {
+
+    },
+    "プリペイドコードを入力" : {
+
+    },
+    "プリペイドコード発行" : {
+
+    },
+    "プリペイド発行" : {
+
+    },
+    "プロフィール変更" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로필 변경"
+          }
+        }
+      }
+    },
+    "ホームに戻る" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈으로 돌아가기"
+          }
+        }
+      }
+    },
+    "ホームページ" : {
+
+    },
+    "ポイント: %@" : {
+
+    },
+    "マップ" : {
+
+    },
+    "マナーモード時も支払い音を鳴らす" : {
+
+    },
+    "メール" : {
+
+    },
+    "メールアドレス" : {
+
+    },
+    "メールが届かない場合は迷惑メールフォルダもご確認ください。" : {
+
+    },
+    "メイ" : {
+
+    },
+    "メモ (任意)" : {
+
+    },
+    "メモ:" : {
+
+    },
+    "ユーザーID" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유저 ID"
+          }
+        }
+      }
+    },
+    "ユーザーID: •••• %@" : {
+
+    },
+    "ユーザー名: %@" : {
+
+    },
+    "ユーザー情報の読み込みに失敗しました。" : {
+
+    },
+    "ユーザー情報を取得中..." : {
+
+    },
+    "ユーザー情報を読み込み中..." : {
+
+    },
+    "ようこそ！" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome!"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "환영합니다!"
+          }
+        }
+      }
+    },
+    "リセットメール送信" : {
+
+    },
+    "リセット用メールを送信しました。メールの案内をご確認ください。" : {
+
+    },
+    "リンク" : {
+
+    },
+    "レートを変更" : {
+
+    },
+    "ログインしていません。" : {
+
+    },
+    "一般" : {
+
+    },
+    "付与率: %@%%" : {
+
+    },
+    "使い方" : {
+
+    },
+    "保存" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장"
+          }
+        }
+      }
+    },
+    "個人情報" : {
+
+    },
+    "備考" : {
+
+    },
+    "公式ホームページ" : {
+
+    },
+    "再試行" : {
+
+    },
+    "再読み込み" : {
+
+    },
+    "最近のご利用" : {
+
+    },
+    "利用規約" : {
+
+    },
+    "利用規約とプライバシーポリシーをよく読み、同意の上で次に進んでください。" : {
+
+    },
+    "利用規約に同意します。" : {
+
+    },
+    "利用規約の詳細を見る" : {
+
+    },
+    "加盟店アカウントがありません" : {
+
+    },
+    "加盟店の承認処理" : {
+
+    },
+    "加盟店の精算申請履歴" : {
+
+    },
+    "加盟店一覧" : {
+
+    },
+    "加盟店承認業務" : {
+
+    },
+    "加盟店詳細" : {
+
+    },
+    "参加団体" : {
+
+    },
+    "取引ID" : {
+
+    },
+    "取引ID:" : {
+
+    },
+    "取引IDをコピー" : {
+
+    },
+    "取引履歴" : {
+
+    },
+    "取引履歴はありません。" : {
+
+    },
+    "取引詳細" : {
+
+    },
+    "取引金額" : {
+
+    },
+    "受け取り" : {
+
+    },
+    "受け取り用QR" : {
+
+    },
+    "受け取る" : {
+
+    },
+    "受付番号: %@" : {
+
+    },
+    "受取者 UID" : {
+
+    },
+    "口座名義" : {
+
+    },
+    "口座情報" : {
+
+    },
+    "口座番号" : {
+
+    },
+    "口座種別" : {
+
+    },
+    "合計" : {
+
+    },
+    "名" : {
+
+    },
+    "名称" : {
+
+    },
+    "問題が解決しない場合は、お手数ですがサポートまでご連絡ください。" : {
+
+    },
+    "国番号" : {
+
+    },
+    "基本情報" : {
+
+    },
+    "場所" : {
+
+    },
+    "売上精算金を振込で受け取り希望の場合は、入力してください。" : {
+
+    },
+    "売上金の口座振り込みを希望しますか？" : {
+
+    },
+    "売上金精算" : {
+
+    },
+    "売上金精算依頼" : {
+
+    },
+    "売上金精算履歴" : {
+
+    },
+    "姓" : {
+
+    },
+    "学生・教職員" : {
+
+    },
+    "学生番号" : {
+
+    },
+    "学生証に記載されている通りに正確に入力してください。" : {
+
+    },
+    "学科" : {
+
+    },
+    "学科を選択" : {
+
+    },
+    "学部" : {
+
+    },
+    "学部・学科" : {
+
+    },
+    "学部を選択" : {
+
+    },
+    "完了" : {
+
+    },
+    "対象加盟店UID" : {
+
+    },
+    "履歴がありません" : {
+
+    },
+    "年" : {
+
+    },
+    "広告スペース（サンプル）" : {
+
+    },
+    "店舗名またはIDで検索" : {
+
+    },
+    "店舗用QR (UID)" : {
+
+    },
+    "建物" : {
+
+    },
+    "建物: %@" : {
+
+    },
+    "情報は変更される場合があります。最新情報は公式サイトをご確認ください。" : {
+
+    },
+    "手数料率" : {
+
+    },
+    "手数料率を選択" : {
+
+    },
+    "手数料率変更" : {
+
+    },
+    "承認を取り消す" : {
+
+    },
+    "承認済み" : {
+
+    },
+    "提供品" : {
+
+    },
+    "支店名" : {
+
+    },
+    "支払い" : {
+
+    },
+    "支払い情報を取得できませんでした" : {
+
+    },
+    "支払い用QR" : {
+
+    },
+    "支払い用QRコード" : {
+
+    },
+    "支払い詳細" : {
+
+    },
+    "支払い音" : {
+
+    },
+    "支払う" : {
+
+    },
+    "新しいパスワード" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 비밀번호"
+          }
+        }
+      }
+    },
+    "新しいパスワード（確認）" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 비밀번호(확인)"
+          }
+        }
+      }
+    },
+    "新しい残高 %@%@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "新しい残高 %1$@%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 잔액%1$@%2$@"
+          }
+        }
+      }
+    },
+    "新しい残高 ¥-" : {
+
+    },
+    "新しい残高 ¥%@" : {
+
+    },
+    "新規登録" : {
+
+    },
+    "方法" : {
+
+    },
+    "方法: %@" : {
+
+    },
+    "日" : {
+
+    },
+    "日時" : {
+
+    },
+    "更新エラー" : {
+
+    },
+    "月" : {
+
+    },
+    "未チェック" : {
+
+    },
+    "未対応" : {
+
+    },
+    "未承認" : {
+
+    },
+    "本当にサインアウトしますか？" : {
+
+    },
+    "本当にチャージしますか？" : {
+
+    },
+    "本当に退会しますか？" : {
+
+    },
+    "枚数" : {
+
+    },
+    "検索（名称・英名・建物・備考）" : {
+
+    },
+    "権限: [%@]" : {
+
+    },
+    "次へ" : {
+
+    },
+    "残高" : {
+
+    },
+    "残高は¥%@以内にしてください。" : {
+
+    },
+    "氏名（カナ）" : {
+
+    },
+    "氏名（漢字）" : {
+
+    },
+    "決済" : {
+
+    },
+    "現在のパスワード" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 비밀번호"
+          }
+        }
+      }
+    },
+    "現在の残高: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 잔액: %@"
+          }
+        }
+      }
+    },
+    "現金（窓口でチャージ）" : {
+
+    },
+    "生年月日" : {
+
+    },
+    "生年月日を選択" : {
+
+    },
+    "申請日: %@" : {
+
+    },
+    "発行" : {
+
+    },
+    "発行されたコード" : {
+
+    },
+    "発行内容" : {
+
+    },
+    "登録" : {
+
+    },
+    "登録して開始" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "등록하고 시작"
+          }
+        }
+      }
+    },
+    "相手のユーザーIDを入力" : {
+
+    },
+    "相模原祭" : {
+
+    },
+    "相模原祭 会場" : {
+
+    },
+    "相模原祭マップ" : {
+
+    },
+    "確認" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인"
+          }
+        }
+      }
+    },
+    "精算依頼" : {
+
+    },
+    "精算依頼を受付けました。" : {
+
+    },
+    "精算完了" : {
+
+    },
+    "精算方法" : {
+
+    },
+    "精算用QRコード" : {
+
+    },
+    "精算申請履歴・管理" : {
+
+    },
+    "精算申請履歴がありません" : {
+
+    },
+    "精算金額" : {
+
+    },
+    "総ユーザー残高" : {
+
+    },
+    "編集" : {
+
+    },
+    "英数字8文字以上で入力してください" : {
+
+    },
+    "言語" : {
+
+    },
+    "設定" : {
+
+    },
+    "設定を開く" : {
+
+    },
+    "詳細" : {
+
+    },
+    "認証メールを再送" : {
+
+    },
+    "認証メールを確認" : {
+
+    },
+    "認証メールを送信しました。メールのリンクを踏んで認証を完了してください。" : {
+
+    },
+    "読み取りエラー" : {
+
+    },
+    "読み込みエラー" : {
+
+    },
+    "読み込みエラー: %@" : {
+
+    },
+    "読み込み中" : {
+
+    },
+    "読み込み中..." : {
+
+    },
+    "誰に送金しますか？" : {
+
+    },
+    "返金処理" : {
+
+    },
+    "返金済み" : {
+
+    },
+    "追加" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가"
+          }
+        }
+      }
+    },
+    "退会" : {
+
+    },
+    "送る" : {
+
+    },
+    "送信" : {
+
+    },
+    "送信者 UID" : {
+
+    },
+    "送金" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "송금"
+          }
+        }
+      }
+    },
+    "送金する" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "송금하기"
+          }
+        }
+      }
+    },
+    "送金上限額を超えています" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "송금 가능한 금액을 초과하였습니다"
+          }
+        }
+      }
+    },
+    "送金中..." : {
+
+    },
+    "送金依頼" : {
+
+    },
+    "送金先: %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받는 사람:%@"
+          }
+        }
+      }
+    },
+    "送金先のIDを入力" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받는 사람 ID 입력"
+          }
+        }
+      }
+    },
+    "送金完了" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "송금 완료"
+          }
+        }
+      }
+    },
+    "送金確認" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "송금 확인"
+          }
+        }
+      }
+    },
+    "送金金額を入力してください" : {
+
+    },
+    "運営業務はすべてモニタリングされています。" : {
+
+    },
+    "選択肢がありません" : {
+
+    },
+    "金額" : {
+
+    },
+    "金額 (円)" : {
+
+    },
+    "金額: %lld 円" : {
+
+    },
+    "金額: ¥%lld" : {
+
+    },
+    "金額を入力" : {
+
+    },
+    "銀行口座情報" : {
+
+    },
+    "銀行名" : {
+
+    },
+    "閉じる" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
+    "開発者" : {
+
+    },
+    "開発者を応援する" : {
+
+    },
+    "電話番号" : {
+
+    },
+    "電話番号 (ハイフンなし)" : {
+
+    },
+    "青学ペイ" : {
+
+    },
+    "青学ペイ for 加盟店" : {
+
+    },
+    "青学ペイ アカウントを作成" : {
+
+    },
+    "青学ペイで青山祭をもっと便利で賢く！" : {
+
+    },
+    "青学ペイは青山学院大学の関係者だけがご利用いただけます。" : {
+
+    },
+    "青学ペイ可" : {
+
+    },
+    "青学ペイ対応" : {
+
+    },
+    "青学ペイ対応のみ" : {
+
+    },
+    "青学祭" : {
+
+    },
+    "青学祭バナー" : {
+
+    },
+    "青山祭" : {
+
+    },
+    "青山祭の情報" : {
+
+    },
+    "青山祭ハブ" : {
+
+    },
+    "青山祭マップ" : {
+
+    },
+    "領収番号: %@" : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // User document rules
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId
+        && resource.data.keys().hasOnly([
+          "userID",
+          "email",
+          "username",
+          "profilePicture",
+          "createdAt",
+          "updatedAt"
+        ]);
+      // The userID field must match the authenticated user's ID
+      // The user document contains fields like userID, email, username, profilePicture, createdAt, updatedAt
+      allow create: if request.resource.data.userID == request.auth.uid;
+      allow update: if request.resource.data.userID == request.auth.uid;
+    }
+    // Other rules...
+  }
+}
